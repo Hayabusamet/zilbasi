@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zilbaşı — TV İçin Parti Oyunları</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-hero-1: #1b1035;
+      --bg-hero-2: #2a124d;
+      --bg-hero-3: #120924;
+      --bg-code-1: #140c29;
+      --bg-code-2: #1b1038;
+      --bg-code-3: #0d081c;
+      --bg-card: rgba(20, 16, 46, 0.95);
+      --ink: #111827;
+      --lime: #a3e635;
+      --lime-2: #84cc16;
+      --gold: #facc15;
+      --gold-border: rgba(250, 204, 21, 0.72);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --green: #00ff88;
+      --danger: #ff4757;
+      --text: #f8f9fa;
+      --muted: #c8bfe2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+    body { min-height: 100dvh; background: var(--bg-hero-3); color: var(--text); overflow-x: hidden; }
+    .hidden { display: none !important; }
+
+    /* ===== ORTAK LOGO & ÜST BAR ===== */
+    .buzz-logo {
+      display: inline-block; font-weight: 950; font-style: italic; letter-spacing: -1.5px;
+      text-transform: uppercase; color: var(--gold); transform: rotate(-4deg);
+      text-shadow: 0 4px 0 #111827, 0 10px 24px rgba(0, 0, 0, 0.7); cursor: pointer; line-height: 1;
+    }
+    .buzz-logo span { color: #fff; }
+    .buzz-badge-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; border-radius: 14px;
+      background: linear-gradient(145deg, #581c87, #3b0764);
+      border: 2.5px solid #e9d5ff;
+      box-shadow: 0 4px 0 #111827, 0 8px 20px rgba(0, 0, 0, 0.55);
+      transform: rotate(-5deg); cursor: pointer;
+    }
+    .buzz-badge-logo .buzz-logo { transform: none; text-shadow: 0 2px 0 #090514; font-size: 1.55rem; }
+
+    .top-nav { width: 100%; max-width: 1240px; margin: 0 auto; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: relative; z-index: 20; }
+    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-weight: 800; font-size: 0.84rem; letter-spacing: 0.6px; padding: 8px 10px; border-radius: 10px; cursor: pointer; text-transform: uppercase; }
+    .nav-btn:hover, .nav-btn.active { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tr-pill { padding: 8px 12px; border-radius: 999px; font-weight: 900; font-size: 0.82rem; color: var(--gold); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .btn-gold-outline { padding: 9px 15px; border-radius: 12px; font-weight: 900; font-size: 0.85rem; color: #fff; background: rgba(15, 9, 32, 0.84); border: 1.5px solid var(--gold-border); cursor: pointer; }
+    .btn-lime { padding: 10px 18px; border-radius: 12px; font-weight: 950; font-size: 0.88rem; color: #091302; background: linear-gradient(135deg, var(--lime), var(--lime-2)); border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(163, 230, 53, 0.35); }
+    .btn-lime:active, .btn-gold-outline:active { transform: scale(0.97); }
+
+    /* ===== 1. LANDING / HERO ===== */
+    .hero-screen {
+      min-height: 100dvh; position: relative; display: flex; flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 214, 130, 0.22), transparent 45%),
+        radial-gradient(ellipse at 50% 100%, rgba(236, 72, 153, 0.28), rgba(139, 92, 246, 0.14) 48%, transparent 72%),
+        linear-gradient(165deg, var(--bg-hero-1) 0%, var(--bg-hero-2) 52%, var(--bg-hero-3) 100%);
+      overflow: hidden;
+    }
+    .string-lights {
+      position: relative; width: 100%; height: 26px; pointer-events: none; z-index: 4; margin-top: 2px;
+      background-image: radial-gradient(circle, #fff3b0 4px, transparent 5px), radial-gradient(circle, #ffd60a 4px, transparent 5px), radial-gradient(circle, #ff9ebb 4px, transparent 5px);
+      background-size: 72px 26px; background-position: 0 4px, 24px 12px, 48px 3px; opacity: 0.72; filter: drop-shadow(0 0 8px rgba(255, 224, 130, 0.8));
+    }
+    .hero-main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 5; }
+    .hero-h1 { font-size: clamp(2.8rem, 7.6vw, 5.4rem); font-weight: 950; line-height: 0.98; text-transform: uppercase; letter-spacing: -1.5px; text-shadow: 0 10px 34px rgba(0, 0, 0, 0.65); }
+    .hero-h1 .lime { color: var(--lime); }
+    .hero-sub { margin-top: 18px; max-width: 580px; font-size: clamp(1.05rem, 2.2vw, 1.32rem); color: #ece6ff; line-height: 1.48; }
+    .hero-cta-row { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero-cta-row .btn-lime { padding: 15px 26px; font-size: 1.05rem; border-radius: 15px; }
+    .hero-cta-row .btn-gold-outline { padding: 15px 22px; font-size: 1rem; border-radius: 15px; }
+    .hero-checks { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.96rem; font-weight: 700; color: #e2d9ff; }
+
+    /* ===== 2. KODLA KATIL (/kod) & 3. KATALOG (/oyunlar) ===== */
+    .code-screen, .catalog-screen {
+      min-height: 100dvh; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 18%, rgba(157, 78, 221, 0.22), transparent 55%), linear-gradient(160deg, var(--bg-code-1) 0%, var(--bg-code-2) 52%, var(--bg-code-3) 100%);
+    }
+    .code-wrap { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .code-title { font-size: clamp(2.1rem, 5.2vw, 3.3rem); font-weight: 950; text-transform: uppercase; line-height: 1.05; }
+    .code-title span { color: var(--lime); }
+    .code-sub { margin-top: 10px; color: var(--muted); font-size: 1.15rem; }
+    .code-card { margin-top: 26px; width: 100%; background: rgba(18, 11, 38, 0.88); border: 2px solid var(--gold-border); border-radius: 26px; padding: 26px 22px; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55); }
+    .code-input { width: 100%; padding: 20px 16px; border-radius: 18px; border: 2px solid rgba(250, 204, 21, 0.55); background: rgba(9, 5, 22, 0.92); color: #fff; font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 950; letter-spacing: 0.28em; text-align: center; text-transform: uppercase; outline: none; }
+    .code-input:focus { border-color: var(--lime); box-shadow: 0 0 0 4px rgba(163, 230, 53, 0.22); }
+    .code-hint { margin: 12px 0 18px; color: var(--muted); font-size: 0.94rem; }
+    .code-helpers { margin-top: 18px; width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; text-align: left; }
+    @media (max-width: 660px) { .code-helpers { grid-template-columns: 1fr; } }
+    .helper-card { background: rgba(20, 12, 41, 0.85); border: 1.5px solid rgba(250, 204, 21, 0.35); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .helper-card h3 { color: var(--gold); font-size: 0.95rem; font-weight: 900; text-transform: uppercase; }
+    .helper-card p { color: var(--muted); font-size: 0.94rem; line-height: 1.48; }
+
+    .catalog-wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 24px 22px 64px; }
+    .catalog-head { text-align: center; margin-bottom: 28px; }
+    .catalog-head h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 950; text-transform: uppercase; }
+    .catalog-head h1 span { color: var(--lime); }
+    .catalog-head p { color: var(--muted); margin-top: 8px; max-width: 640px; margin-left: auto; margin-right: auto; font-size: 0.96rem; line-height: 1.45; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    @media (max-width: 920px) { .catalog-grid { grid-template-columns: 1fr; } }
+    .cat-game-card {
+      background: rgba(18, 11, 38, 0.94); border: 2px solid rgba(250, 204, 21, 0.52);
+      border-radius: 24px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .cat-game-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 22px 50px rgba(250, 204, 21, 0.16); }
+
+    .poster-art { height: 228px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 12px; }
+    .poster-trivia { background: radial-gradient(circle at 50% 35%, #f43f5e 0%, #881337 58%, #2a0a1d 100%); }
+    .poster-who { background: radial-gradient(circle at 50% 30%, #f59e0b 0%, #7e22ce 55%, #240b44 100%); }
+    .poster-wolf { background: radial-gradient(circle at 50% 25%, #6366f1 0%, #1e1b4b 60%, #090b1e 100%); }
+    .poster-buzzout { background: radial-gradient(circle at 50% 35%, #a855f7 0%, #3b0764 62%, #130624 100%); }
+    .poster-art svg { width: 100%; height: 100%; max-height: 204px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65)); }
+
+    .badge-new { position: absolute; top: 12px; left: 12px; background: var(--lime); color: #081202; font-weight: 950; font-size: 0.74rem; padding: 5px 10px; border-radius: 999px; border: 2px solid var(--ink); z-index: 3; }
+    .cat-game-body { padding: 18px 20px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .cat-game-body .kicker { font-size: 0.84rem; font-weight: 950; color: #fff; text-transform: uppercase; letter-spacing: 0.4px; }
+    .cat-game-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .player-count-pill { color: var(--muted); font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-see-game { padding: 8px 14px; border-radius: 10px; font-weight: 900; font-size: 0.8rem; color: var(--gold); background: rgba(250, 204, 21, 0.08); border: 1.5px solid rgba(250, 204, 21, 0.55); cursor: pointer; text-transform: uppercase; }
+    .btn-see-game:hover { background: rgba(250, 204, 21, 0.18); color: #fff; }
+    .buzzout-center { max-width: 390px; margin: 22px auto 0; }
+    .coming-soon { margin-top: 44px; text-align: center; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 950; letter-spacing: 2px; color: rgba(255, 255, 255, 0.72); text-transform: uppercase; }
+
+    /* ===== 4. TV OYUN SEÇ SAHNESİ (/tv) ===== */
+    .tv-select-screen { min-height: 100dvh; background: radial-gradient(circle at 50% 25%, #3b1d7a 0%, #1d0e42 62%, #110829 100%); padding: 18px 20px 36px; display: flex; flex-direction: column; }
+    .comic-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1360px; width: 100%; margin: 0 auto 14px; }
+    .comic-circle { width: 56px; height: 56px; border-radius: 50%; background: var(--lime); color: var(--ink); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 1.6rem; font-weight: 950; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .comic-title { font-size: clamp(2rem, 4.5vw, 3.3rem); font-weight: 950; text-transform: uppercase; letter-spacing: 1px; color: #fff; text-shadow: 0 5px 0 var(--ink), 0 0 22px rgba(250, 204, 21, 0.35); }
+    .tv-select-layout { max-width: 1360px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: 275px 1fr; gap: 22px; align-items: start; flex: 1; }
+    @media (max-width: 960px) { .tv-select-layout { grid-template-columns: 1fr; } }
+    .scan-panel { background: rgba(16, 9, 36, 0.92); border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); border-radius: 24px; padding: 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .scan-code { font-size: 1.9rem; font-weight: 950; letter-spacing: 4px; color: var(--gold); background: #0b0618; padding: 8px 14px; border-radius: 14px; border: 3px solid var(--ink); width: 100%; }
+    .qr-box-white { width: 196px; height: 196px; background: #fff; border-radius: 18px; padding: 10px; border: 3px solid var(--ink); }
+    .qr-box-white img { width: 100%; height: 100%; object-fit: contain; }
+    .carousel-row { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 8px 26px; }
+    .comic-card { flex: 0 0 275px; scroll-snap-align: start; background: #170d33; border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); border-radius: 26px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; position: relative; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .comic-card.active { border-color: var(--lime); box-shadow: 0 0 0 3px var(--gold), 0 14px 30px rgba(163, 230, 53, 0.35); transform: translateY(-6px); }
+    .comic-ribbon { position: absolute; top: 12px; right: 12px; z-index: 3; background: #ff2a85; color: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 0.72rem; font-weight: 950; text-transform: uppercase; }
+    .comic-ribbon.lime { background: var(--lime); color: var(--ink); }
+    .comic-ribbon.gold { background: var(--gold); color: var(--ink); }
+    .comic-card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .comic-card-title { font-size: 1.55rem; font-weight: 950; font-style: italic; text-transform: uppercase; color: var(--gold); text-shadow: 0 3px 0 var(--ink); }
+    .comic-card-sub { font-size: 0.84rem; font-weight: 900; color: var(--cyan); text-transform: uppercase; }
+    .comic-card-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.38; }
+
+    /* ===== 5. OYUN SAHNESİ (HOST & PLAYER) ===== */
+    .stage-app { max-width: 1400px; margin: 0 auto; padding: 16px; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
+    .panel { background: var(--bg-card); border: 2px solid rgba(0, 240, 255, 0.28); border-radius: 24px; padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); width: 100%; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; font-size: 1rem; font-weight: 900; text-transform: uppercase; border: none; border-radius: 15px; cursor: pointer; color: #fff; width: 100%; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-cyan { background: linear-gradient(135deg, #00b4d8, var(--cyan)); color: #050510; }
+    .btn-green { background: linear-gradient(135deg, var(--lime), var(--lime-2)); color: #071202; }
+    .btn-warn { background: linear-gradient(135deg, #ff7b00, var(--pink)); color: #fff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.86rem; padding: 9px 13px; width: auto; }
+
+    .tv-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+    .dot.online { background: var(--green); }
+    .dot.error { background: var(--danger); }
+    .lobby-grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .lobby-grid { grid-template-columns: 1fr; } }
+    .players-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 16px; }
+    @media (max-width: 650px) { .players-grid { grid-template-columns: repeat(2, 1fr); } }
+    .p-slot { min-height: 174px; border-radius: 18px; padding: 12px; border: 2px dashed rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+    .p-slot.filled { border-style: solid; border-color: var(--slot-color, var(--pink)); }
+    .p-slot.elim { opacity: 0.42; filter: grayscale(0.9); border-color: var(--danger); }
+
+    .char-rig { width: 68px; height: 68px; position: relative; z-index: 2; transform-origin: bottom center; }
+    .rig-idle { animation: rigBreath 2.2s ease-in-out infinite; }
+    .rig-think { animation: rigThink 1.1s ease-in-out infinite; }
+    .rig-jump { animation: rigJump 0.65s ease-out 2; }
+    .rig-wrong { animation: rigWrong 0.52s ease-in-out 2; }
+    .rig-droop { transform: translateY(10px) rotate(-10deg) scale(0.92); opacity: 0.65; }
+    .rig-shield { filter: drop-shadow(0 0 10px var(--cyan)); box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.45); border-radius: 16px; }
+    .rig-stun-stars { position: absolute; top: -8px; right: -4px; font-size: 0.95rem; animation: starSpin 1.1s linear infinite; }
+    @keyframes rigBreath { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.04); } }
+    @keyframes rigThink { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg) translateY(-2px); } }
+    @keyframes rigJump { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-16px) scale(1.08); } }
+    @keyframes rigWrong { 0%,100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-7px) rotate(-8deg); } 75% { transform: translateX(7px) rotate(8deg); } }
+    @keyframes starSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .slot-paint { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.85; }
+    .slot-bugs { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    .slot-frost { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: radial-gradient(circle, rgba(165,243,252,0.22), rgba(0,240,255,0.42)); backdrop-filter: blur(2px); }
+    .mini-bug { position: absolute; font-size: 1.2rem; animation: tvBug 1.8s infinite alternate ease-in-out; }
+    @keyframes tvBug { 0% { transform: translate(4px, 4px) rotate(12deg); } 100% { transform: translate(86px, 76px) rotate(-65deg); } }
+
+    .ticker { display: flex; align-items: center; gap: 10px; background: rgba(255, 42, 133, 0.16); border: 1px solid rgba(255, 42, 133, 0.45); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-weight: 800; overflow-x: auto; white-space: nowrap; }
+    .ticker-tag { background: var(--pink); padding: 3px 9px; border-radius: 8px; font-size: 0.75rem; }
+    .timer-wrap { width: 100%; height: 14px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
+    .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--pink)); transition: width 0.25s linear; }
+    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 750px) { .opts-grid { grid-template-columns: 1fr; } }
+    .opt-card { background: rgba(0, 0, 0, 0.44); border: 2px solid rgba(255, 255, 255, 0.22); border-radius: 18px; padding: 15px; text-align: left; }
+    .opt-card.correct { border-color: var(--green); background: rgba(0, 255, 136, 0.18); }
+    .opt-card.dimmed { opacity: 0.42; }
+    .voter-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.28); padding: 4px 10px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; margin: 6px 5px 0 0; }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    @media (max-width: 700px) { .podium { grid-template-columns: 1fr; } }
+    .podium-card { background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 18px; text-align: center; }
+    .podium-card.r1 { border-color: var(--gold); transform: translateY(-8px); }
+    .stats-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    .stats-table th, .stats-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; }
+    .stats-table th { color: var(--cyan); font-size: 0.78rem; text-transform: uppercase; }
+
+    .player-shell { width: 100%; max-width: 490px; margin: 0 auto; position: relative; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--cyan); margin-bottom: 5px; text-transform: uppercase; }
+    .input { width: 100%; padding: 11px 13px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.45); color: #fff; font-weight: 700; outline: none; }
+    .avatar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .avatar-btn { background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 15px; padding: 9px 6px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .avatar-btn.selected { border-color: var(--lime); background: rgba(163, 230, 53, 0.16); }
+    .pad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+    .pad-btn { min-height: 116px; border-radius: 22px; border: 3px solid rgba(255, 255, 255, 0.25); font-size: 2.2rem; font-weight: 950; color: #fff; cursor: pointer; }
+    .pad-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .pad-A { background: linear-gradient(145deg, #ff4757, #b3122a); }
+    .pad-B { background: linear-gradient(145deg, #1e90ff, #0c4da2); }
+    .pad-C { background: linear-gradient(145deg, #ffa502, #c96f00); color: #090912; }
+    .pad-D { background: linear-gradient(145deg, #2ed573, #128947); color: #05160c; }
+    .target-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .target-btn { padding: 10px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.42); color: #fff; font-weight: 700; cursor: pointer; }
+    .target-btn.selected { border-color: var(--cyan); background: rgba(0, 240, 255, 0.2); }
+
+    .flash-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 95; opacity: 0; background: #fff; transition: opacity 0.14s ease; }
+    .flash-overlay.on { opacity: 0.42; }
+    .toast-banner {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 120; background: rgba(15, 9, 36, 0.96); color: #fff; border: 2px solid var(--lime);
+      border-radius: 16px; padding: 12px 20px; font-weight: 850; font-size: 0.94rem;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65); opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease; max-width: min(92vw, 620px); text-align: center;
+    }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .freeze-glass { position: fixed; inset: 0; z-index: 40; background: radial-gradient(circle, rgba(165, 243, 252, 0.3), rgba(0, 240, 255, 0.45)); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+    .fx-stun { animation: stunShake 0.22s infinite; border-color: var(--gold) !important; }
+    @keyframes stunShake { 0% { transform: translate(-4px, 2px) rotate(-1deg); } 50% { transform: translate(4px, -2px) rotate(1deg); } 100% { transform: translate(-2px, -2px) rotate(0deg); } }
+    .paint-layer { position: fixed; inset: 0; z-index: 42; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 24px; background: rgba(12, 8, 28, 0.42); }
+    .paint-layer svg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .bug-layer { position: fixed; inset: 0; pointer-events: none; z-index: 44; overflow: hidden; }
+    .bug-item { position: absolute; font-size: 2.3rem; animation: bugCrawl 3s infinite alternate ease-in-out; }
+    @keyframes bugCrawl { 0% { transform: translate(6vw, 10vh) rotate(20deg); } 50% { transform: translate(64vw, 48vh) rotate(-45deg) scale(1.15); } 100% { transform: translate(18vw, 76vh) rotate(115deg); } }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 4, 16, 0.85); backdrop-filter: blur(8px); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { max-width: 540px; width: 100%; background: var(--bg-card); border: 2px solid var(--gold-border); border-radius: 24px; padding: 24px; }
+    .alert { background: rgba(255, 71, 87, 0.18); border: 1px solid var(--danger); color: #ffd1d6; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; text-align: center; }
+  </style>
+<style>
+/* stüdyo sahnesi */
+body{background:#070b1f}
+.hero-screen,.code-screen,.catalog-screen,.tv-select-screen,.stage-app{background:
+ conic-gradient(from 160deg at 15% -5%,transparent 0 8deg,#8fc7ff2e 18deg,transparent 30deg),
+ conic-gradient(from 170deg at 85% -5%,transparent 0 8deg,#ffd27a2e 18deg,transparent 30deg),
+ radial-gradient(ellipse 90% 30% at 50% 102%,#2f6bff66,transparent 70%),
+ linear-gradient(#070b1f,#111a45 60%,#05081a) !important}
+button{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #00000045,0 8px 18px #0007;transition:transform .08s,filter .15s;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+button:active{transform:translateY(3px) scale(.98)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<style>
+#tvStage .row{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:14px;margin:10px 0}
+#tvStage .doors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#tvStage .door{min-height:220px;border:3px solid #facc15;border-radius:120px 120px 14px 14px;background:linear-gradient(#1c2a6b,#0a0f2c);padding:28px 8px 8px;text-align:center;box-shadow:0 0 24px #facc1555}
+.boom{position:fixed;top:35%;left:5%;right:5%;z-index:9999;padding:24px;text-align:center;font:900 clamp(22px,4vw,48px) system-ui;color:#fff;background:#b91c1cee;border:4px solid #facc15;border-radius:24px;animation:boom 2.2s forwards;pointer-events:none}
+@keyframes boom{0%{transform:scale(0) rotate(-12deg)}15%{transform:scale(1.15)}25%{transform:none}85%{opacity:1}100%{opacity:0}}
+#playerFreezeGlass,#playerPaintLayer{display:none!important}
+.actor{display:flex;flex-direction:column;align-items:center}
+.actor .tag{background:#000a;border:2px solid #fff3;border-radius:99px;padding:2px 12px;font-weight:900}
+.actor .body{position:relative;animation:idle 2s ease-in-out infinite}
+.actor .win{animation:win .6s ease-in-out infinite}
+.actor .lose{animation:lose .5s ease-in-out 4;filter:saturate(.45)}
+.actor .out{animation:none;filter:grayscale(1);opacity:.4}
+.pod{margin-top:-30px;position:relative;width:74px;padding:8px 0 4px;text-align:center;border:3px solid #facc15;border-radius:50% 50% 14px 14px/22px 22px 14px 14px;background:linear-gradient(#35407a,#141a3d)}
+.pod strong{display:block;font-size:2rem;line-height:1.2}
+.pod.lock{background:#1d6fd1}.pod.ok{background:#16a34a}.pod.no{background:#dc2626}
+.ice{position:absolute;inset:25% 2% 0;background:linear-gradient(135deg,#e0fbffcc,#38bdf899 60%,#bae6fdcc);clip-path:polygon(20% 8%,48% 0,80% 12%,100% 70%,85% 100%,12% 100%,0 60%)}
+.stun{position:absolute;top:-8px;right:0;font-size:2rem;animation:win .5s infinite}
+@keyframes idle{50%{transform:translateY(-4px)}}
+@keyframes win{50%{transform:translateY(-18px) rotate(4deg)}}
+@keyframes lose{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media (max-width:700px){#tvStage .doors{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<button id="homeBtn" type="button" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:12px 18px;border-radius:14px;border:2px solid #facc15;background:#140c29;color:#fff;font-weight:800;display:none">⌂ Ana menü</button>
+
+  <div id="screenFlash" class="flash-overlay"></div>
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+  <div id="playerBugOverlay" class="bug-layer hidden"></div>
+  <div id="playerFreezeGlass" class="freeze-glass hidden">
+    <div style="font-size:4rem;">❄️</div>
+    <h2 style="color:var(--cyan);font-size:2rem;">BUZLU CAM!</h2>
+    <p style="font-weight:800;">Tuşlar <span id="freezeSec">4</span>s kilitli</p>
+  </div>
+  <div id="playerPaintLayer" class="paint-layer hidden">
+    <svg viewBox="0 0 400 800" preserveAspectRatio="none">
+      <circle cx="80" cy="180" r="95" fill="#ff2a85" opacity="0.88" />
+      <circle cx="310" cy="260" r="110" fill="#ffd600" opacity="0.88" />
+      <circle cx="190" cy="430" r="135" fill="#00f0ff" opacity="0.86" />
+      <circle cx="95" cy="620" r="105" fill="#00ff88" opacity="0.85" />
+      <circle cx="320" cy="590" r="92" fill="#9d4edd" opacity="0.88" />
+    </svg>
+    <button class="btn btn-green" id="cleanPaintBtn" style="position:relative;z-index:2;max-width:300px;">🧽 Boyayı Temizle</button>
+  </div>
+
+  <div id="aiSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="color:var(--lime);margin-bottom:10px;">⚙️ Soru Güncelle — JSON / API Ayarı</h3>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.45;margin-bottom:12px;">
+        İsteğe bağlı JSON/API endpoint URL’si girin. Boşsa veya hata verirse dönen çevrimdışı Türkçe mega havuz + <code>localStorage</code> tekilleştirme çalışır.
+      </p>
+      <div class="field">
+        <label for="aiEndpointInput">Özel JSON / API Endpoint URL</label>
+        <input id="aiEndpointInput" class="input" type="url" placeholder="https://ornek.com/api/sorular?lang=tr" />
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn btn-green" id="saveAiEndpointBtn">Kaydet</button>
+        <button class="btn btn-ghost" id="closeAiSettingsBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="customQModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="color:var(--gold);margin-bottom:12px;">➕ Özel Türkçe Soru Ekle</h3>
+      <div class="field"><label for="cqCat">Kategori</label><select id="cqCat" class="input"><option>Genel Kültür</option><option>Popüler Kültür</option><option>Bilim & Teknoloji</option><option>Tarih & Coğrafya</option></select></div>
+      <div class="field"><label for="cqText">Soru</label><input id="cqText" class="input" type="text" /></div>
+      <div class="field"><label for="cqA">A</label><input id="cqA" class="input" type="text" /></div>
+      <div class="field"><label for="cqB">B</label><input id="cqB" class="input" type="text" /></div>
+      <div class="field"><label for="cqC">C</label><input id="cqC" class="input" type="text" /></div>
+      <div class="field"><label for="cqD">D</label><input id="cqD" class="input" type="text" /></div>
+      <div class="field"><label for="cqAns">Doğru Şık</label><select id="cqAns" class="input"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+      <div style="display:flex;gap:10px;margin-top:12px;"><button class="btn btn-green" id="saveCustomQBtn">Kaydet</button><button class="btn btn-ghost" id="closeCustomQBtn">Kapat</button></div>
+    </div>
+  </div>
+
+  <div id="joinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><div style="font-size:0.78rem;color:var(--gold);font-weight:900;">ODA: <span id="modalCodeBadge">----</span></div><h3 style="font-size:1.3rem;">Adını Yaz & Karakterini Seç</h3></div>
+        <button class="btn btn-ghost" id="closeJoinModalBtn">✕</button>
+      </div>
+      <div id="joinError" class="alert hidden"></div>
+      <label for="selfieInput" id="selfieBtn" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:14px;margin-bottom:12px;border-radius:16px;background:#00f0ff;color:#08101f;font-weight:900;cursor:pointer"><img id="selfiePreview" alt="" style="display:none;width:64px;height:64px;border-radius:50%;object-fit:cover"><span id="selfieText">📸 Selfie çek</span></label>
+        <input id="selfieInput" type="file" accept="image/*" capture="user" hidden />
+        <div class="field"><label for="playerNameInput">Takma Ad</label><input id="playerNameInput" class="input" type="text" maxlength="14" placeholder="Örn: Samet" /></div>
+      <div class="field"><label>6 Karakter Kadrosu</label><div class="avatar-grid" id="avatarGrid"></div></div>
+      <button class="btn btn-green" id="joinConfirmBtn">Odaya Bağlan</button>
+    </div>
+  </div>
+
+  <!-- 1. HERO / LANDING -->
+  <section id="screenHero" class="hero-screen">
+    <header class="top-nav">
+      <div class="buzz-badge-logo" data-route="hero"><div class="buzz-logo">ZİL<span>BAŞI</span></div></div>
+      <nav class="nav-links">
+        <button class="nav-btn" data-route="games">OYUNLAR</button>
+        <button class="nav-btn" data-route="how">NASIL ÇALIŞIR</button>
+        <button class="nav-btn" data-route="guides">REHBERLER</button>
+        <button class="nav-btn" data-route="faq">SSS</button>
+        <button class="nav-btn" data-route="collab">İŞ BİRLİĞİ</button>
+      </nav>
+      <div class="nav-actions">
+        <span class="tr-pill">🌐 TR ▾</span>
+        <button class="btn-gold-outline" data-action="refresh-q">SORU GÜNCELLE</button>
+        <button class="btn-gold-outline" data-route="code">KODLA KATIL</button>
+        <button class="btn-lime" data-route="tv">TV'DE BAŞLAT</button>
+      </div>
+    </header>
+    <div class="string-lights"></div>
+    <main class="hero-main">
+      <h1 class="hero-h1">TV İÇİN<br><span class="lime">PARTİ</span><br>OYUNLARI.</h1>
+      <p class="hero-sub">TV'de başlat, gerisi cebinde. Kumanda da buzzer da telefonlar; misafirlerin hiçbir şey yüklemez.</p>
+      <div class="hero-cta-row">
+        <button class="btn-lime" data-route="tv">TV'DE BAŞLAT</button>
+        <button class="btn-gold-outline" data-route="code">KODLA KATIL</button>
+        <button class="btn-gold-outline" data-action="refresh-q">🔄 SORU GÜNCELLE</button>
+      </div>
+      <div class="hero-checks">
+        <span>✓ 2–6 oyuncu</span>
+        <span>✓ Hesap yok</span>
+        <span>✓ Kurulum yok</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- 2. KODLA KATIL (/kod) -->
+  <section id="screenCode" class="code-screen hidden">
+    <header class="top-nav">
+      <div class="buzz-badge-logo" data-route="hero"><div class="buzz-logo">ZİL<span>BAŞI</span></div></div>
+      <nav class="nav-links">
+        <button class="nav-btn" data-route="games">OYUNLAR</button>
+        <button class="nav-btn" data-route="how">NASIL ÇALIŞIR</button>
+        <button class="nav-btn" data-route="guides">REHBERLER</button>
+        <button class="nav-btn" data-route="faq">SSS</button>
+        <button class="nav-btn" data-route="collab">İŞ BİRLİĞİ</button>
+      </nav>
+      <div class="nav-actions">
+        <span class="tr-pill">🌐 TR ▾</span>
+        <button class="btn-gold-outline" data-action="refresh-q">SORU GÜNCELLE</button>
+        <button class="btn-gold-outline active" data-route="code">KODLA KATIL</button>
+        <button class="btn-lime" data-route="tv">TV'DE BAŞLAT</button>
+      </div>
+    </header>
+    <main class="code-wrap">
+      <h1 class="code-title">KODUN MU VAR? <span>OYUNA KATIL</span></h1>
+      <p class="code-sub">Oda kodu TV ekranında. Buraya yaz, telefonun kumanda olsun.</p>
+      <div class="code-card">
+        <div id="codeAlert" class="alert hidden"></div>
+        <input id="roomCodeInput" class="code-input" type="text" maxlength="7" placeholder="ABCDEF" autocomplete="off" />
+        <div class="code-hint">TV ekranındaki altı karakter, örneğin ABC-DEF.</div>
+        <button class="btn-lime" id="codeJoinBtn" style="width:100%;padding:17px;font-size:1.15rem;border-radius:16px;">KATIL →</button>
+      </div>
+      <div class="code-helpers">
+        <div class="helper-card"><div><h3>YA DA QR KODU OKUT</h3><p style="margin-top:6px;">En hızlısı: telefonunun kamerasını aç ve TV'deki QR kodu okut. Yüklenecek bir şey yok, hesap yok.</p></div></div>
+        <div class="helper-card"><div><h3>HENÜZ ODA YOK MU?</h3><p style="margin-top:6px;">Önce birinin Zilbaşı'i TV'de başlatması lazım. O kişi sen olabilirsin.</p></div><button class="btn-lime" data-route="tv" style="width:100%;">TV'DE BAŞLAT</button></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- 3. OYUNLAR KATALOĞU (/oyunlar) -->
+  <section id="screenGames" class="catalog-screen hidden">
+    <header class="top-nav">
+      <div class="buzz-badge-logo" data-route="hero"><div class="buzz-logo">ZİL<span>BAŞI</span></div></div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-route="games">OYUNLAR</button>
+        <button class="nav-btn" data-route="how">NASIL ÇALIŞIR</button>
+        <button class="nav-btn" data-route="guides">REHBERLER</button>
+        <button class="nav-btn" data-route="faq">SSS</button>
+        <button class="nav-btn" data-route="collab">İŞ BİRLİĞİ</button>
+      </nav>
+      <div class="nav-actions">
+        <span class="tr-pill">🌐 TR ▾</span>
+        <button class="btn-gold-outline" data-action="refresh-q">SORU GÜNCELLE</button>
+        <button class="btn-gold-outline" data-route="code">KODLA KATIL</button>
+        <button class="btn-lime" data-route="tv">TV'DE BAŞLAT</button>
+      </div>
+    </header>
+    <main class="catalog-wrap">
+      <div class="catalog-head">
+        <h1>ZİLBAŞI <span>OYUNLARI</span></h1>
+        <p>2-6 oyuncu için TV parti oyunları: tek ekran, kumanda yerine telefonlar ve zamanla gelen yeni oyunlar. Akşamın oyununu seç.</p>
+      </div>
+      <div class="catalog-grid">
+        <article class="cat-game-card">
+          <div class="poster-art poster-trivia">
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="btnRed" cx="40%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#ff6b81"/>
+                  <stop offset="55%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#7f1d1d"/>
+                </radialGradient>
+              </defs>
+              <polygon points="48,46 84,34 62,74 96,68 42,102" fill="#facc15" opacity="0.9"/>
+              <polygon points="272,46 236,34 258,74 224,68 278,102" fill="#facc15" opacity="0.9"/>
+              <ellipse cx="160" cy="144" rx="88" ry="26" fill="#27272a" stroke="#09090b" stroke-width="6"/>
+              <path d="M96,140 L96,104 A64,34 0 0,1 224,104 L224,140 Z" fill="url(#btnRed)" stroke="#09090b" stroke-width="6"/>
+              <ellipse cx="160" cy="102" rx="64" ry="24" fill="#ef4444" stroke="#fca5a5" stroke-width="3"/>
+              <g transform="translate(160,122) rotate(-5)">
+                <text x="0" y="0" text-anchor="middle" font-size="44" font-weight="950" font-style="italic" fill="#facc15" stroke="#09090b" stroke-width="8" paint-order="stroke">Zilbaşı</text>
+                <rect x="-86" y="6" width="172" height="26" rx="7" fill="#18181b" stroke="#facc15" stroke-width="3"/>
+                <text x="0" y="24" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff" letter-spacing="0.8">YARIŞMA GECESİ</text>
+              </g>
+            </svg>
+          </div>
+          <div class="cat-game-body">
+            <div class="kicker">BİLDİKLERİNİ SINA</div>
+            <div class="cat-game-foot">
+              <span class="player-count-pill">👥 2-6 oyuncu</span>
+              <button class="btn-see-game" data-launch="trivia">OYUNU GÖR →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cat-game-card">
+          <div class="poster-art poster-who">
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              <polygon points="34,34 72,22 50,62 84,56 30,90" fill="#fde047"/>
+              <polygon points="286,34 248,22 270,62 236,56 290,90" fill="#fde047"/>
+              <g transform="translate(160,104) rotate(-6)">
+                <path d="M-92,-56 L92,-48 L82,12 L24,18 L-10,58 L-14,18 L-98,10 Z" fill="#fef08a" stroke="#09090b" stroke-width="7" stroke-linejoin="round"/>
+                <text x="0" y="-6" text-anchor="middle" font-size="42" font-weight="950" fill="#7e22ce" stroke="#09090b" stroke-width="5" paint-order="stroke">KİM</text>
+                <text x="0" y="28" text-anchor="middle" font-size="30" font-weight="950" fill="#ec4899" stroke="#09090b" stroke-width="4" paint-order="stroke">DEMİŞ?</text>
+              </g>
+            </svg>
+          </div>
+          <div class="cat-game-body">
+            <div class="kicker">ARKADAŞLARINI NE KADAR TANIYORSUN?</div>
+            <div class="cat-game-foot">
+              <span class="player-count-pill">👥 3-6 oyuncu</span>
+              <button class="btn-see-game" data-launch="whosaid">OYUNU GÖR →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cat-game-card">
+          <div class="poster-art poster-wolf">
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              <circle cx="160" cy="84" r="56" fill="#e2e8f0" opacity="0.92"/>
+              <polygon points="104,92 124,38 148,78 160,52 172,78 196,38 216,92 190,136 160,152 130,136" fill="#334155" stroke="#09090b" stroke-width="6" stroke-linejoin="round"/>
+              <circle cx="143" cy="96" r="6" fill="#facc15"/><circle cx="177" cy="96" r="6" fill="#facc15"/>
+              <g transform="translate(160,148) rotate(-3)">
+                <rect x="-98" y="-22" width="196" height="36" rx="8" fill="#1e1b4b" stroke="#93c5fd" stroke-width="4"/>
+                <text x="0" y="5" text-anchor="middle" font-size="25" font-weight="950" fill="#f8fafc" letter-spacing="1">KURT ADAM</text>
+                <rect x="-70" y="16" width="140" height="20" rx="5" fill="#0284c7" stroke="#09090b" stroke-width="3"/>
+                <text x="0" y="30" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">SALONDA DOLUNAY</text>
+              </g>
+            </svg>
+          </div>
+          <div class="cat-game-body">
+            <div class="kicker">EN İYİ YALANCI KİM?</div>
+            <div class="cat-game-foot">
+              <span class="player-count-pill">👥 5-6 oyuncu</span>
+              <button class="btn-see-game" data-launch="werewolf">OYUNU GÖR →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="buzzout-center">
+        <article class="cat-game-card">
+          <div class="poster-art poster-buzzout">
+            <span class="badge-new">YENİ</span>
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              <polygon points="105,22 215,22 236,174 84,174" fill="#4c1d95" stroke="#09090b" stroke-width="6"/>
+              <polygon points="122,38 198,38 214,168 106,168" fill="#facc15" opacity="0.28"/>
+              <circle cx="204" cy="108" r="11" fill="#facc15" stroke="#09090b" stroke-width="4"/>
+              <g transform="translate(160,118) rotate(-5)">
+                <text x="0" y="0" text-anchor="middle" font-size="44" font-weight="950" font-style="italic" fill="#facc15" stroke="#09090b" stroke-width="8" paint-order="stroke">Buzz<tspan fill="#fff">Out</tspan></text>
+              </g>
+            </svg>
+          </div>
+          <div class="cat-game-body">
+            <div class="kicker">İKİ OYUNCU, KİLİTLİ BİR ODA</div>
+            <div class="cat-game-foot">
+              <span class="player-count-pill">👥 2 oyuncu</span>
+              <button class="btn-see-game" data-launch="buzzout">OYUNU GÖR →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="coming-soon">YENİ BİR ŞEY YOLDA</div>
+    </main>
+  </section>
+
+  <!-- 4. TV OYUN SEÇ (/tv) -->
+  <section id="screenTvSelect" class="tv-select-screen hidden">
+    <div class="comic-bar">
+      <button class="comic-circle" id="tvBackHeroBtn" title="Geri"><</button>
+      <h1 class="comic-title">OYUN SEÇ</h1>
+      <button class="comic-circle" id="tvMenuGamesBtn" title="Katalog">☰</button>
+    </div>
+    <div class="tv-select-layout">
+      <aside class="scan-panel">
+        <div style="font-size:0.85rem;font-weight:950;color:var(--cyan);letter-spacing:1px;">TELEFONUNLA TARA</div>
+        <div class="scan-code" id="selectRoomCode">------</div>
+        <div class="qr-box-white"><img id="selectQrImg" alt="QR Kod" src="" /></div>
+        <button class="btn btn-green" id="enterSelectedGameBtn">🚀 Seçili Oyunu Aç</button>
+        <button class="btn btn-ghost" data-action="refresh-q" style="width:100%;">🔄 SORU GÜNCELLE</button>
+      </aside>
+      <div class="carousel-row" id="tvCarousel"></div>
+    </div>
+  </section>
+
+  <!-- 5. BİLGİ SAYFALARI -->
+  <section id="screenInfo" class="code-screen hidden">
+    <header class="top-nav">
+      <div class="buzz-badge-logo" data-route="hero"><div class="buzz-logo">ZİL<span>BAŞI</span></div></div>
+      <nav class="nav-links">
+        <button class="nav-btn" data-route="games">OYUNLAR</button>
+        <button class="nav-btn" data-route="how">NASIL ÇALIŞIR</button>
+        <button class="nav-btn" data-route="guides">REHBERLER</button>
+        <button class="nav-btn" data-route="faq">SSS</button>
+        <button class="nav-btn" data-route="collab">İŞ BİRLİĞİ</button>
+      </nav>
+      <div class="nav-actions">
+        <span class="tr-pill">🌐 TR ▾</span>
+        <button class="btn-gold-outline" data-action="refresh-q">SORU GÜNCELLE</button>
+        <button class="btn-gold-outline" data-route="code">KODLA KATIL</button>
+        <button class="btn-lime" data-route="tv">TV'DE BAŞLAT</button>
+      </div>
+    </header>
+    <main style="max-width:880px;margin:24px auto;padding:0 20px;width:100%;"><div class="panel" id="infoBox"></div></main>
+  </section>
+
+  <!-- 6. CANLI OYUN SAHNESİ (HOST & PLAYER) -->
+  <section id="screenGame" class="stage-app hidden">
+    <div id="hostStage" class="hidden" style="width:100%;">
+      <div class="tv-topbar">
+        <h1 style="color:var(--gold);font-weight:950;" id="hostModeTitle">ZİLBAŞI YARIŞMA GECESİ</h1>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="status-pill"><span class="dot" id="hostDot"></span><span id="hostStatus">Bağlanıyor...</span></div>
+          <button class="btn btn-green" data-action="refresh-q">🔄 SORU GÜNCELLE</button>
+          <button class="btn btn-ghost" id="openAiSettingsBtn">⚙️ API URL</button>
+          <button class="btn btn-ghost" id="unlockAudioBtn">🔔 Sesi Aç / Zil Test</button>
+          <button class="btn btn-ghost" id="toggleVoiceBtn">🎙️ Spiker: Açık</button>
+          <button class="btn btn-ghost" id="openCustomQBtn">➕ Soru Ekle</button>
+          <button class="btn btn-ghost" id="hostToSelectBtn">Oyun Seç</button>
+        </div>
+      </div>
+
+      <div id="hostLobby" class="lobby-grid">
+        <div class="panel" style="text-align:center;">
+          <div style="font-size:0.8rem;color:var(--muted);">ODA KODU</div>
+          <div class="scan-code" id="hostCodeLabel" style="margin:8px 0;">------</div>
+          <div class="qr-box-white" style="margin:0 auto;"><img id="hostQrImg" alt="QR" src="" /></div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2>Yarışmacılar (<span id="hostCount">0</span>/6) • Havuz: <span id="hostBankCount">0</span></h2>
+            <select id="roundCountSelect" class="input" style="width:auto;padding:7px 12px;"><option value="5" selected>5 Soru</option><option value="7">7 Soru</option></select>
+          </div>
+          <div class="players-grid" id="hostPlayersGrid"></div>
+          <button class="btn btn-green" id="startMatchBtn" disabled>🚀 Yarışmayı Başlat</button>
+        </div>
+      </div>
+
+      <div id="hostGame" class="panel hidden">
+        <div class="ticker"><span class="ticker-tag">SPIKER</span><span id="hostTicker">Hazır.</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span class="status-pill" id="hostPhaseBadge">OYLAMA</span>
+          <span class="status-pill" id="hostTimerBadge">10s</span>
+        </div>
+        <div class="timer-wrap"><div class="timer-bar" id="hostTimerBar"></div></div>
+        <div id="tvVoteBox" class="hidden"><h2 style="text-align:center;font-size:2rem;">Kategori Oylaması</h2><div class="opts-grid" id="tvVoteGrid" style="margin-top:14px;"></div></div>
+        <div id="tvQuestionBox" class="hidden" style="text-align:center;">
+          <div id="tvQMeta" style="color:var(--gold);font-weight:900;"></div>
+          <div id="tvQText" style="font-size:clamp(1.6rem,3.5vw,2.7rem);font-weight:950;margin:14px 0 20px;"></div>
+          <div id="tvQReadHint" style="color:var(--cyan);font-weight:800;font-size:1.2rem;">Spiker soruyu okuyor...</div>
+          <div class="opts-grid hidden" id="tvOptsGrid"></div>
+        </div>
+        <div id="tvRevealBox" class="hidden">
+          <h2 style="text-align:center;color:var(--green);margin-bottom:12px;">İFŞA — KİM NEYE BASTI?</h2>
+          <div id="tvElimBanner" class="alert hidden"></div>
+          <div class="opts-grid" id="tvRevealGrid"></div>
+          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+            <button class="btn btn-warn" id="tvSabotageBtn" style="flex:1;">🃏 Sabotaj Turu (11s)</button>
+            <button class="btn btn-cyan" id="tvNextBtn" style="flex:1;">Sonraki Soru ➡️</button>
+          </div>
+        </div>
+        <div id="tvSabotageBox" class="hidden" style="text-align:center;">
+          <h2 style="color:var(--pink);font-size:2rem;">7’Lİ SABOTAJ & GÜÇLENDİRME</h2>
+          <div class="opts-grid" id="tvSabFeed" style="margin-top:14px;"></div>
+          <button class="btn btn-green" id="tvSabNextBtn" style="margin-top:16px;">Sonraki Soruya Geç ➡️</button>
+        </div>
+        <div id="tvEndBox" class="hidden" style="text-align:center;">
+          <h2 id="tvChampTitle" style="font-size:2.4rem;color:var(--gold);">🏆 ŞAMPİYON</h2>
+          <div class="podium" id="tvPodium"></div>
+          <table class="stats-table"><thead><tr><th>Oyuncu</th><th>Puan</th><th>Can</th><th>Doğruluk</th><th>Atılan</th><th>Yenen</th></tr></thead><tbody id="tvStatsBody"></tbody></table>
+          <button class="btn btn-green" id="tvRematchBtn" style="margin-top:18px;">🔄 Yeni Maç Başlat</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="playerStage" class="player-shell hidden">
+      <div class="panel" style="margin-bottom:10px;padding:12px 16px;text-align:center;">
+        <strong id="pHudName">Kumanda</strong> • Puan: <strong id="pHudScore" style="color:var(--green);">0</strong> <span id="pHudHp"></span> <span id="pHudShield"></span>
+      </div>
+      <div id="pLobby" class="panel hidden" style="text-align:center;">
+        <div id="pAvRig" style="width:84px;height:84px;margin:0 auto 6px;"></div>
+        <h2 id="pAvName">Oyuncu</h2>
+        <div id="pAvRoast" style="color:var(--gold);font-size:0.86rem;margin:4px 0 12px;"></div>
+        <button class="btn btn-ghost" id="pAudioBtn" style="margin-bottom:10px;">🔔 Sesi Aç / Zil Test</button>
+        <div id="pRoster" style="margin-bottom:12px;color:var(--muted);font-weight:700;"></div>
+        <button class="btn btn-ghost" id="pLeaveBtn" style="width:100%;">Odadan Ayrıl</button>
+      </div>
+      <div id="pVote" class="panel hidden" style="text-align:center;"><h2>Kategori Oyla</h2><div class="pad-grid" id="pVoteGrid"></div></div>
+      <div id="pPad" class="panel hidden" style="text-align:center;">
+        <div id="pPadStatus" style="font-weight:800;color:var(--gold);margin-bottom:8px;">Bekleniyor...</div>
+        <div class="pad-grid">
+          <button class="pad-btn pad-A" data-opt="A">A</button><button class="pad-btn pad-B" data-opt="B">B</button>
+          <button class="pad-btn pad-C" data-opt="C">C</button><button class="pad-btn pad-D" data-opt="D">D</button>
+        </div>
+      </div>
+      <div id="pReveal" class="panel hidden" style="text-align:center;"><h2 id="pRevealText">İFŞA</h2><p id="pRevealSub" style="margin-top:8px;color:var(--muted);"></p></div>
+      <div id="pSab" class="panel hidden" style="text-align:center;">
+        <div style="font-size:3rem;" id="pCardIcon">❄️</div><h2 id="pCardName" style="color:var(--gold);">Dondurma</h2>
+        <p id="pCardDesc" style="color:var(--muted);font-size:0.9rem;margin:6px 0 10px;"></p>
+        <div id="pTargetWrap"><div style="font-size:0.8rem;color:var(--cyan);font-weight:800;">HEDEF RAKİP</div><div class="target-grid" id="pTargetGrid"></div></div>
+        <button class="btn btn-warn" id="pSendSabBtn" style="margin-top:12px;">🚀 Gönder</button>
+      </div>
+      <div id="pEnd" class="panel hidden" style="text-align:center;"><h2 id="pEndTitle" style="color:var(--gold);">Maç Bitti!</h2><p id="pEndScore" style="font-size:1.4rem;color:var(--green);margin-top:8px;"></p></div>
+    </div>
+  </section>
+
+  <script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createDataURL(6, 12); }
+</script>
+  <script>
+    (() => {
+      const AUDIO_SLOTS = {
+        buzz: './audio/buzz.mp3', correct: './audio/correct.mp3', wrong: './audio/wrong.mp3',
+        paint: './audio/painted.mp3', bugs: './audio/bugs_hit.mp3', freeze: './audio/frozen.mp3',
+        stun: './audio/stunned.mp3', shield: './audio/shield_up.mp3', finale: './audio/Finale.mp3', winner: './audio/winner.mp3'
+      };
+      const PEER_PREFIX = 'ZILBASI-TR-';
+      const MAX_PLAYERS = 6;
+      const CATEGORIES = ['Genel Kültür', 'Popüler Kültür', 'Bilim & Teknoloji', 'Tarih & Coğrafya'];
+      const STORAGE_MERGED_KEY = 'BUZZIN_MERGED_BANK_V2';
+      const STORAGE_CUSTOM_KEY = 'BUZZIN_CUSTOM_Q_V2';
+      const STORAGE_AI_URL_KEY = 'BUZZIN_AI_ENDPOINT_V1';
+      const STORAGE_PACK_IDX_KEY = 'BUZZIN_PACK_IDX_V2';
+
+      const TV_GAMES = [
+        { id: 'trivia', title: 'Zilbaşı YARIŞMA GECESİ', sub: '2-6 OYUNCU', desc: 'Tuzaklarla dolu bilgi şovu', tag: 'YENİ DESTELER', tagClass: 'lime', bg: 'linear-gradient(135deg,#4c0519,#be123c 55%,#ff2a85)' },
+        { id: 'whosaid', title: 'KİM DEMİŞ?', sub: '3-6 OYUNCU', desc: 'Kim blöf yapıyor, kim doğruyu söylüyor?', tag: 'POPÜLER', tagClass: 'gold', bg: 'linear-gradient(135deg,#3b0764,#7e22ce 55%,#eab308)' },
+        { id: 'werewolf', title: 'KURT ADAM', sub: '5-6 OYUNCU', desc: 'Salonda dolunay: kim yalan söylüyor?', tag: 'YENİ ROLLER', tagClass: '', bg: 'linear-gradient(135deg,#0f172a,#1e1b4b 55%,#4338ca)' },
+        { id: 'buzzout', title: 'BuzzOut', sub: '2 OYUNCU', desc: 'Kilitli odadan birlikte veya karşı kaç', tag: 'YENİ', tagClass: 'lime', bg: 'linear-gradient(135deg,#2e1065,#6d28d9 55%,#facc15)' }
+      ];
+
+      const AVATARS = [
+        { id: 'nerd', label: 'Nerd', color: '#00f0ff', accent: '#38bdf8', hair: '#78350f', roast: 'Gözlükleri sil, şans tutmayınca formül işe yaramıyor!', hitLine: 'Ah, hesap hatası! Gözlüğüm buğulandı!', elimLine: 'İstatistikler bunu öngörmemişti...' },
+        { id: 'influencer', label: 'Influencer', color: '#ff2a85', accent: '#f472b6', hair: '#9d174d', roast: 'Kameralar açık, algoritmaya rezil olma!', hitLine: 'İptal mi ediliyorum?! Chat bunu gördü!', elimLine: 'Story’de çok daha havalı duracaktım...' },
+        { id: 'poser', label: 'Poser', color: '#ffd600', accent: '#facc15', hair: '#1e293b', roast: 'Havan çok, bakalım tablo da aynı şeyi diyecek mi!', hitLine: 'Stilim bozuldu ama hâlâ karizmayım!', elimLine: 'Sahne ışıkları fazla sertti.' },
+        { id: 'champ', label: 'Şampiyon', color: '#00ff88', accent: '#22c55e', hair: '#111827', roast: 'Seri avcısı geldi; bağırıp puan alamazsın!', hitLine: 'Hakem! Bu faul değil miydi?!', elimLine: 'Rövanşta görüşürüz, kupa emanet!' },
+        { id: 'grilldad', label: 'Grill Dad', color: '#ff7b00', accent: '#fb923c', hair: '#9ca3af', roast: 'Mangal kül olmadan soruyu devir!', hitLine: 'Hımm, kömür biraz fazla kaçtı galiba.', elimLine: 'Ben zaten bahçeye mangala iniyordum...' },
+        { id: 'diva', label: 'Diva', color: '#c084fc', accent: '#e879f9', hair: '#581c87', roast: 'Teşekkür konuşmanı hazırla, spot ışığı sende!', hitLine: 'Kim yaptı bunu?! Tırnaklarım kırıldı!', elimLine: 'Bu sahne beni hak etmiyordu!' }
+      ];
+
+      function renderCharSvg(avatarId, size = 64, photo = '') {
+        const av = getAv(avatarId), K = '#1a1030', c = av.color, u = 'g' + av.id + size + Math.random().toString(36).slice(2, 7);
+        // ten, saç rengi, üst kıyafet, saç, aksesuar
+        const L = {
+          nerd: ['#f2b98f', '#6b3410', '#2f80ed', '<path d="M27 46Q22 14 52 13Q80 10 74 46Q66 28 56 30Q40 24 27 46Z"/>', `<g fill="#bfe9ff66" stroke="${K}" stroke-width="3"><circle cx="39" cy="48" r="10"/><circle cx="61" cy="48" r="10"/><path d="M49 47h2"/></g><path d="M42 82l8 6 8-6v13l-8-7-8 7Z" fill="#e63946"/>`],
+          influencer: ['#ffd0ae', '#f6c445', '#ff4d9d', '<path d="M20 84Q14 12 50 12Q86 12 80 84L68 76Q76 34 56 28Q42 42 27 42Q24 60 32 76Z"/>', `<path d="M24 44Q26 8 50 8Q74 8 76 44" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="40" width="10" height="17" rx="5" fill="#fff"/><rect x="72" y="40" width="10" height="17" rx="5" fill="#fff"/>`],
+          poser: ['#c98a5e', '#17121f', '#22252f', '<path d="M27 40Q24 4 58 10Q84 8 73 40Q62 26 27 40Z"/>', `<path d="M27 43h20l-2 12H31ZM53 43h20l-4 12H55ZM46 45h8v3h-8Z" fill="${K}"/><path d="M34 82Q50 102 66 82" fill="none" stroke="#facc15" stroke-width="4"/>`],
+          champ: ['#e8a676', '#3b2016', '#7b2ff7', '<path d="M27 42Q26 16 50 17Q74 16 73 42Q62 28 27 42Z"/>', `<path d="M30 22L27 3l13 10L50 0l10 13L73 3l-3 19Z" fill="#ffd21f" stroke="${K}" stroke-width="2.5"/><circle cx="50" cy="96" r="10" fill="#ffd21f" stroke="${K}" stroke-width="2.5"/>`],
+          grilldad: ['#e9ac84', '#8d8d99', '#d94f30', '<path d="M26 46Q24 30 34 25L32 44ZM74 46Q76 30 66 25L68 44Z"/>', `<path d="M31 27Q18 4 40 9Q50-4 60 9Q82 4 69 27Z" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M50 61Q38 54 33 66Q43 69 50 64Q57 69 67 66Q62 54 50 61Z" fill="#6f6f7c"/><path d="M35 86h30l5 34H30Z" fill="#fff"/>`],
+          diva: ['#8d5539', '#2b1038', '#c0125f', '<circle cx="50" cy="28" r="25"/><circle cx="26" cy="46" r="15"/><circle cx="74" cy="46" r="15"/><circle cx="50" cy="3" r="11"/>', `<g fill="#ffe27a"><circle cx="26" cy="64" r="5"/><circle cx="74" cy="64" r="5"/></g><path d="M41 65Q50 60 59 65Q50 76 41 65Z" fill="#ff2a6d"/>`]
+        }[av.id];
+        const [skin, hair, top, hairSvg, extra] = L;
+        const eye = (x) => `<ellipse cx="${x}" cy="48" rx="5.5" ry="6.5" fill="#fff"/><circle cx="${x + 1}" cy="49" r="3.4" fill="${K}"/><circle cx="${x + 2.4}" cy="47" r="1.3" fill="#fff"/><path d="M${x - 6} 38q6-4 12 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
+        return `<svg width="${size}" height="${size * 1.25}" viewBox="0 -4 100 129" role="img" aria-label="${av.label}">
+          <defs><radialGradient id="${u}" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
+          <ellipse cx="50" cy="121" rx="36" ry="4" fill="${c}" opacity=".45"/>
+          <g stroke="${K}" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M18 120Q14 78 40 72H60Q86 78 82 120Z" fill="${top}"/>
+          <path d="M22 86Q4 92 8 70M78 86Q96 92 92 70" fill="none" stroke="${top}" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="8" cy="66" r="8" fill="${skin}"/><circle cx="92" cy="66" r="8" fill="${skin}"/>
+          <g fill="${hair}">${av.id === 'diva' || av.id === 'influencer' ? hairSvg : ''}</g>
+          <ellipse cx="50" cy="49" rx="25" ry="28" fill="${skin}"/></g>
+          <ellipse cx="50" cy="49" rx="25" ry="28" fill="url(#${u})"/>
+          <g fill="${hair}" stroke="${K}" stroke-width="2.5">${av.id === 'diva' ? '<path d="M27 38Q35 16 50 21Q68 16 73 38Q50 24 27 38Z"/>' : hairSvg}</g>
+          ${eye(39)}${eye(61)}
+          <path d="M40 63Q50 77 60 63Z" fill="#7a1730" stroke="${K}" stroke-width="2"/><path d="M43 64h14l-2 3H45Z" fill="#fff"/>
+          <g fill="#ff5c7a" opacity=".4"><circle cx="31" cy="59" r="5"/><circle cx="69" cy="59" r="5"/></g>${extra}
+          ${/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo) ? `<clipPath id="c${u}"><circle cx="50" cy="47" r="28"/></clipPath><image href="${photo}" x="22" y="19" width="56" height="56" clip-path="url(#c${u})"/><circle cx="50" cy="47" r="28" fill="none" stroke="${c}" stroke-width="4"/>${av.id === 'champ' ? extra : ''}` : ''}</svg>`;
+      }
+
+      const SABOTAGE_POOL = {
+        freeze: { id: 'freeze', icon: '❄️', name: 'Dondurma', kind: 'attack', desc: 'Buzlu cam açılır, tuşlar 10 sn kilitlenir.' },
+        stun: { id: 'stun', icon: '💫', name: 'Sersemletme', kind: 'attack', desc: 'Ekran titrer ve yıldızlar döner.' },
+        paint: { id: 'paint', icon: '🎨', name: 'Boya Dökme', kind: 'attack', desc: 'Telefon ve TV kartına boya sıçrar.' },
+        bugs: { id: 'bugs', icon: '🪲', name: 'Böcek Sürüsü', kind: 'attack', desc: 'Kumanda ve TV kartında böcekler gezer.' },
+        shield: { id: 'shield', icon: '🛡️', name: 'Kalkan', kind: 'self', desc: 'Gelen ilk saldırı tuzağını bloklar.' },
+        fifty_fifty: { id: 'fifty_fifty', icon: '✂️', name: '50/50', kind: 'self', desc: 'Sonraki soruda 2 yanlış şıkkı eler.' },
+        surprise: { id: 'surprise', icon: '🎲', name: 'Sürpriz', kind: 'attack', desc: 'Bonus puan, kalkan veya böcek tetikler.' }
+      };
+      const SABOTAGE_IDS = Object.keys(SABOTAGE_POOL);
+
+      const BASE_BANK = {
+        'Genel Kültür': [
+          { q: 'Efes Antik Kenti hangi ilimizdedir?', opts: ['Aydın', 'İzmir', 'Muğla', 'Manisa'], ans: 'B' },
+          { q: 'Bir gün kaç saniyedir?', opts: ['43.200', '86.400', '90.000', '100.000'], ans: 'B' },
+          { q: 'Türk alfabesinde kaç harf vardır?', opts: ['26', '28', '29', '31'], ans: 'C' },
+          { q: 'İstiklal Marşı’nın bestecisi kimdir?', opts: ['Zeki Üngör', 'Cemal Reşit', 'Ahmet Adnan', 'Ulvi Cemal'], ans: 'A' },
+          { q: 'Satranç tahtasında kaç kare vardır?', opts: ['48', '64', '72', '81'], ans: 'B' }
+        ],
+        'Popüler Kültür': [
+          { q: '“Squid Game” hangi ülkenin dizisidir?', opts: ['Japonya', 'Güney Kore', 'Tayland', 'Çin'], ans: 'B' },
+          { q: 'Oscar ödüllerini hangi kurum verir?', opts: ['BAFTA', 'AMPAS', 'Cannes', 'Grammy'], ans: 'B' },
+          { q: '“Inception” yönetmeni kimdir?', opts: ['Villeneuve', 'Nolan', 'Scott', 'Tarantino'], ans: 'B' },
+          { q: 'Hogwarts Ekspresi kaçıncı perondan kalkar?', opts: ['7 ¾', '8 ½', '9 ¾', '10 ¼'], ans: 'C' },
+          { q: '“God of War” kahramanı kimdir?', opts: ['Atreus', 'Kratos', 'Zeus', 'Thor'], ans: 'B' }
+        ],
+        'Bilim & Teknoloji': [
+          { q: 'Güneş’e en yakın gezegen hangisidir?', opts: ['Venüs', 'Mars', 'Merkür', 'Dünya'], ans: 'C' },
+          { q: 'HTTP’deki “S” neyi ifade eder?', opts: ['Speed', 'Secure', 'Server', 'System'], ans: 'B' },
+          { q: 'Suyun kimyasal formülü nedir?', opts: ['CO2', 'H2O', 'O2', 'NaCl'], ans: 'B' },
+          { q: 'Akımın SI birimi nedir?', opts: ['Volt', 'Ohm', 'Watt', 'Amper'], ans: 'D' },
+          { q: 'Altının kimyasal simgesi nedir?', opts: ['Ag', 'Au', 'Fe', 'Cu'], ans: 'B' }
+        ],
+        'Tarih & Coğrafya': [
+          { q: 'İstanbul Boğazı hangi iki denizi bağlar?', opts: ['Ege-Akdeniz', 'Karadeniz-Marmara', 'Marmara-Ege', 'Ege-Karadeniz'], ans: 'B' },
+          { q: 'Türkiye’nin en yüksek dağı hangisidir?', opts: ['Erciyes', 'Kaçkar', 'Ağrı Dağı', 'Süphan'], ans: 'C' },
+          { q: 'Çanakkale Zaferi hangi yıldır?', opts: ['1912', '1915', '1919', '1923'], ans: 'B' },
+          { q: 'Göbeklitepe hangi ilimizdedir?', opts: ['Mardin', 'Şanlıurfa', 'Gaziantep', 'Adıyaman'], ans: 'B' },
+          { q: 'En büyük okyanus hangisidir?', opts: ['Atlantik', 'Hint', 'Pasifik', 'Arktik'], ans: 'C' }
+        ]
+      };
+
+      const ROTATING_TR_MEGA_PACKS = [
+        {
+          'Genel Kültür': [{ q: '“Sinekli Bakkal” kimin romanıdır?', opts: ['Reşat Nuri', 'Yakup Kadri', 'Halide Edip', 'Sabahattin Ali'], ans: 'C' }, { q: 'Bir düzinede kaç adet vardır?', opts: ['10', '12', '15', '20'], ans: 'B' }],
+          'Popüler Kültür': [{ q: 'Spotify’ın logosundaki renk nedir?', opts: ['Mavi', 'Yeşil', 'Mor', 'Turuncu'], ans: 'B' }, { q: '“Friends” dizisi hangi şehirde geçer?', opts: ['New York', 'Chicago', 'Los Angeles', 'London'], ans: 'A' }],
+          'Bilim & Teknoloji': [{ q: 'Işık yılı neyi ölçer?', opts: ['Zaman', 'Hız', 'Mesafe', 'Parlaklık'], ans: 'C' }, { q: '“QR” neyin kısaltmasıdır?', opts: ['Quick Response', 'Quality Rate', 'Quad Read', 'Quiet Ray'], ans: 'A' }],
+          'Tarih & Coğrafya': [{ q: 'Japonya’nın başkenti neresidir?', opts: ['Osaka', 'Kyoto', 'Tokyo', 'Sapporo'], ans: 'C' }, { q: 'Tuz Gölü hangi bölgededir?', opts: ['Ege', 'İç Anadolu', 'Marmara', 'Akdeniz'], ans: 'B' }]
+        },
+        {
+          'Genel Kültür': [{ q: '“Origami” hangi ülkenin sanatıdır?', opts: ['Çin', 'Japonya', 'Kore', 'Tayland'], ans: 'B' }, { q: 'Bir haftada kaç saat vardır?', opts: ['144', '168', '180', '192'], ans: 'B' }],
+          'Popüler Kültür': [{ q: 'Minecraft’ın ikonik bloğu hangisidir?', opts: ['Elmas', 'Çimen', 'Obsidyen', 'Altın'], ans: 'B' }, { q: 'Anime “Naruto”nun ana karakteri kimdir?', opts: ['Sasuke', 'Naruto', 'Kakashi', 'Itachi'], ans: 'B' }],
+          'Bilim & Teknoloji': [{ q: 'En hafif element hangisidir?', opts: ['Helyum', 'Hidrojen', 'Lityum', 'Karbon'], ans: 'B' }, { q: '1 Kilobayt kaç bayttır (ikili)?', opts: ['1000', '1024', '512', '2048'], ans: 'B' }],
+          'Tarih & Coğrafya': [{ q: 'Matbaayı Avrupa’da kim yaygınlaştırdı?', opts: ['Gutenberg', 'Galileo', 'Tesla', 'Copernicus'], ans: 'A' }, { q: 'Van Gölü nasıl bir göldür?', opts: ['Tatlı su', 'Sodalı göl', 'Krater', 'Lagün'], ans: 'B' }]
+        }
+      ];
+
+      (() => {
+        const P = 'Adana,Adıyaman,Afyonkarahisar,Ağrı,Amasya,Ankara,Antalya,Artvin,Aydın,Balıkesir,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Isparta,Mersin,İstanbul,İzmir,Kars,Kastamonu,Kayseri,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Kahramanmaraş,Mardin,Muğla,Muş,Nevşehir,Niğde,Ordu,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Tekirdağ,Tokat,Trabzon,Tunceli,Şanlıurfa,Uşak,Van,Yozgat,Zonguldak,Aksaray,Bayburt,Karaman,Kırıkkale,Batman,Şırnak,Bartın,Ardahan,Iğdır,Yalova,Karabük,Kilis,Osmaniye,Düzce';
+        const C = 'Fransa:Paris,Almanya:Berlin,İtalya:Roma,İspanya:Madrid,Portekiz:Lizbon,İngiltere:Londra,İrlanda:Dublin,Hollanda:Amsterdam,Belçika:Brüksel,İsviçre:Bern,Avusturya:Viyana,Polonya:Varşova,Çekya:Prag,Slovakya:Bratislava,Macaristan:Budapeşte,Romanya:Bükreş,Bulgaristan:Sofya,Yunanistan:Atina,Sırbistan:Belgrad,Hırvatistan:Zagreb,Slovenya:Ljubljana,Bosna Hersek:Saraybosna,Arnavutluk:Tiran,Kuzey Makedonya:Üsküp,Karadağ:Podgorica,Norveç:Oslo,İsveç:Stockholm,Finlandiya:Helsinki,Danimarka:Kopenhag,İzlanda:Reykjavik,Estonya:Tallinn,Letonya:Riga,Litvanya:Vilnius,Ukrayna:Kiev,Rusya:Moskova,Gürcistan:Tiflis,Ermenistan:Erivan,Azerbaycan:Bakü,İran:Tahran,Irak:Bağdat,Suriye:Şam,Lübnan:Beyrut,Ürdün:Amman,Suudi Arabistan:Riyad,Katar:Doha,Kuveyt:Kuveyt,Umman:Maskat,Afganistan:Kabil,Pakistan:İslamabad,Hindistan:Yeni Delhi,Nepal:Katmandu,Bangladeş:Dakka,Çin:Pekin,Japonya:Tokyo,Güney Kore:Seul,Moğolistan:Ulan Batur,Tayland:Bangkok,Vietnam:Hanoi,Filipinler:Manila,Özbekistan:Taşkent,Türkmenistan:Aşkabat,Kırgızistan:Bişkek,Tacikistan:Duşanbe,Mısır:Kahire,Libya:Trablus,Tunus:Tunus,Cezayir:Cezayir,Fas:Rabat,Sudan:Hartum,Etiyopya:Addis Ababa,Kenya:Nairobi,Somali:Mogadişu,Senegal:Dakar,Gana:Akra,Kanada:Ottawa,Meksika:Mexico City,Küba:Havana,Peru:Lima,Şili:Santiago,Arjantin:Buenos Aires,Kolombiya:Bogota,Venezuela:Caracas,Uruguay:Montevideo,Ekvador:Quito,Avustralya:Canberra,Yeni Zelanda:Wellington';
+        const E = 'Hidrojen:H,Helyum:He,Lityum:Li,Berilyum:Be,Bor:B,Karbon:C,Azot:N,Oksijen:O,Flor:F,Neon:Ne,Sodyum:Na,Magnezyum:Mg,Alüminyum:Al,Silisyum:Si,Fosfor:P,Kükürt:S,Klor:Cl,Argon:Ar,Potasyum:K,Kalsiyum:Ca,Titanyum:Ti,Krom:Cr,Manganez:Mn,Demir:Fe,Kobalt:Co,Nikel:Ni,Bakır:Cu,Çinko:Zn,Arsenik:As,Brom:Br,Gümüş:Ag,Kalay:Sn,İyot:I,Baryum:Ba,Platin:Pt,Altın:Au,Cıva:Hg,Kurşun:Pb,Uranyum:U,Tungsten:W,Radyum:Ra,Ksenon:Xe';
+        const W = 'Çalıkuşu:Reşat Nuri Güntekin,İnce Memed:Yaşar Kemal,Kürk Mantolu Madonna:Sabahattin Ali,Tutunamayanlar:Oğuz Atay,Saatleri Ayarlama Enstitüsü:Ahmet Hamdi Tanpınar,Aşk-ı Memnu:Halit Ziya Uşaklıgil,Sinekli Bakkal:Halide Edib Adıvar,Yaban:Yakup Kadri Karaosmanoğlu,Araba Sevdası:Recaizade Mahmut Ekrem,İntibah:Namık Kemal,Benim Adım Kırmızı:Orhan Pamuk,Sefiller:Victor Hugo,Suç ve Ceza:Dostoyevski,Savaş ve Barış:Tolstoy,Don Kişot:Cervantes,Hamlet:Shakespeare,Dönüşüm:Franz Kafka,1984:George Orwell,Simyacı:Paulo Coelho,Küçük Prens:Saint-Exupéry,Yaşlı Adam ve Deniz:Ernest Hemingway,Yabancı:Albert Camus,Harry Potter:J. K. Rowling,Yüzüklerin Efendisi:J. R. R. Tolkien,Sherlock Holmes:Arthur Conan Doyle';
+        const F = 'Titanic:James Cameron,Jurassic Park:Steven Spielberg,Inception:Christopher Nolan,Pulp Fiction:Quentin Tarantino,Baba:Francis Ford Coppola,Sapık:Alfred Hitchcock,Gladyatör:Ridley Scott,Yüzüklerin Efendisi:Peter Jackson,Forrest Gump:Robert Zemeckis,Taksi Şoförü:Martin Scorsese,Otomatik Portakal:Stanley Kubrick,Modern Zamanlar:Charlie Chaplin,Kış Uykusu:Nuri Bilge Ceylan,Yol:Şerif Gören,Babam ve Oğlum:Çağan Irmak,G.O.R.A.:Ömer Faruk Sorak,Eşkıya:Yavuz Turgul,Hababam Sınıfı:Ertem Eğilmez,Selvi Boylum Al Yazmalım:Atıf Yılmaz,Susuz Yaz:Metin Erksan';
+        const pairs = (t) => t.split(',').map((x) => x.split(':'));
+        const add = (cat, list, text) => list.forEach(([key, val], i) => {
+          const wrong = [];
+          for (let step = 7; wrong.length < 3; step += 5) { const v = list[(i + step) % list.length][1]; if (v !== val && !wrong.includes(v)) wrong.push(v); }
+          const at = (i * 3 + 1) % 4; wrong.splice(at, 0, val);
+          BASE_BANK[cat].push({ q: text(key), opts: wrong, ans: 'ABCD'[at] });
+        });
+        add('Genel Kültür', P.split(',').map((city, i) => [String(i + 1).padStart(2, '0'), city]), (k) => `${k} plaka kodu hangi ilimize aittir?`);
+        add('Tarih & Coğrafya', pairs(C), (k) => `${k} ülkesinin başkenti neresidir?`);
+        add('Bilim & Teknoloji', pairs(E), (k) => `${k} elementinin sembolü nedir?`);
+        add('Popüler Kültür', pairs(W), (k) => `"${k}" eserinin yazarı kimdir?`);
+        add('Genel Kültür', pairs(C).slice(0, 36).map(([c, k]) => [k, c]), (k) => `${k} hangi ülkenin başkentidir?`);
+        add('Popüler Kültür', pairs(F), (k) => `"${k}" filminin yönetmeni kimdir?`);
+      })();
+      let QUESTION_BANK = loadMergedBank();
+      function emptyBank() { const b = {}; CATEGORIES.forEach((c) => { b[c] = [...BASE_BANK[c]]; }); return b; }
+      function loadCustom() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_KEY) || '{}'); } catch (_) { return {}; } }
+      function saveCustom(c) { localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(c)); }
+      function normQ(q) { return String(q || '').toLowerCase().replace(/[^a-zçğıöşü0-9]/gi, ''); }
+      function mergeList(target, items) {
+        const seen = new Set(target.map((x) => normQ(x.q)));
+        let added = 0;
+        for (const it of items) {
+          if (!it || !it.q || !Array.isArray(it.opts) || it.opts.length !== 4 || !['A', 'B', 'C', 'D'].includes(it.ans)) continue;
+          const k = normQ(it.q);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          target.push({ q: String(it.q).trim(), opts: it.opts.map((o) => String(o).trim()), ans: it.ans });
+          added++;
+        }
+        return added;
+      }
+      function loadMergedBank() {
+        const base = emptyBank();
+        try { const saved = JSON.parse(localStorage.getItem(STORAGE_MERGED_KEY) || '{}'); CATEGORIES.forEach((c) => { if (Array.isArray(saved[c])) mergeList(base[c], saved[c]); }); } catch (_) {}
+        const custom = loadCustom();
+        CATEGORIES.forEach((c) => { if (Array.isArray(custom[c])) mergeList(base[c], custom[c]); });
+        return base;
+      }
+      function persistMergedBank() { try { localStorage.setItem(STORAGE_MERGED_KEY, JSON.stringify(QUESTION_BANK)); } catch (_) {} }
+      function totalBankCount() { return CATEGORIES.reduce((s, c) => s + (QUESTION_BANK[c]?.length || 0), 0); }
+      function updateBankCountUi() { const b = document.getElementById('hostBankCount'); if (b) b.textContent = String(totalBankCount()); }
+
+      async function fetchWithTimeout(url, ms = 4500) {
+        const ctrl = new AbortController(); const id = setTimeout(() => ctrl.abort(), ms);
+        try { const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.json(); } finally { clearTimeout(id); }
+      }
+      let refreshingBank = false;
+      async function refreshQuestionsChain() {
+        if (refreshingBank) return;
+        refreshingBank = true;
+        let sourceUsed = 'Dönen TR Mega Havuz + localStorage';
+        let addedTotal = 0;
+        try {
+          const customUrl = (localStorage.getItem(STORAGE_AI_URL_KEY) || '').trim();
+          if (customUrl) {
+            try {
+              const payload = await fetchWithTimeout(customUrl, 5000);
+              if (payload && typeof payload === 'object') {
+                CATEGORIES.forEach((c) => { if (Array.isArray(payload[c])) addedTotal += mergeList(QUESTION_BANK[c], payload[c]); });
+                sourceUsed = 'Özel JSON/API';
+              }
+            } catch (_) {}
+          }
+          const idx = Number(localStorage.getItem(STORAGE_PACK_IDX_KEY) || '0') % ROTATING_TR_MEGA_PACKS.length;
+          const pack = ROTATING_TR_MEGA_PACKS[idx];
+          localStorage.setItem(STORAGE_PACK_IDX_KEY, String((idx + 1) % ROTATING_TR_MEGA_PACKS.length));
+          let packAdded = 0;
+          CATEGORIES.forEach((c) => { packAdded += mergeList(QUESTION_BANK[c], pack[c] || []); });
+          addedTotal += packAdded;
+          if (addedTotal === 0) sourceUsed = 'Tekilleştirilmiş localStorage Havuz';
+          persistMergedBank(); updateBankCountUi();
+          showToast(`🔄 ${sourceUsed}: +${addedTotal} yeni soru (Toplam: ${totalBankCount()}).`);
+        } finally { refreshingBank = false; }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) { const b = document.getElementById('toastBanner'); b.textContent = msg; b.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => b.classList.remove('show'), 4200); }
+      let audioReady = false, voiceOn = true, audioCtx = null;
+      function flashScreen() { const f = el('screenFlash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 180); }
+      function unlockAudio() {
+        audioReady = true;
+        try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (_) {}
+        try { if (navigator.vibrate) navigator.vibrate(120); } catch (_) {}
+        flashScreen(); playSlot('buzz');
+      }
+      function playSlot(slot) {
+        if (!audioReady) return;
+        const url = AUDIO_SLOTS[slot];
+        if (url) { const a = new Audio(url); a.play().catch(() => synthAudio(slot)); return; }
+        synthAudio(slot);
+      }
+      let bus = null;
+      function out() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!bus) { bus = audioCtx.createDynamicsCompressor(); bus.connect(audioCtx.destination);
+          const sr = audioCtx.sampleRate, ir = audioCtx.createBuffer(2, sr * 1.3, sr);
+          for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
+          const rv = audioCtx.createConvolver(), wet = audioCtx.createGain(); rv.buffer = ir; wet.gain.value = 0.3; bus.connect(rv); rv.connect(wet); wet.connect(audioCtx.destination); }
+        return bus;
+      }
+      function tone(f, at, dur, type = 'sine', vol = 0.2, end = f) {
+        const d = out(), t = audioCtx.currentTime + at, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(end, t + dur);
+        g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + dur);
+      }
+      function applause(at, dur) {
+        const d = out(), sr = audioCtx.sampleRate, buf = audioCtx.createBuffer(1, sr * dur, sr), x = buf.getChannelData(0);
+        for (let c = 0; c < dur * 130; c++) { const p = Math.floor(Math.random() * (x.length - 600)), v = Math.sin(Math.PI * p / x.length); for (let i = 0; i < 500; i++) x[p + i] += (Math.random() * 2 - 1) * Math.exp(-i / 90) * v * 0.5; }
+        const n = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        n.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6; g.gain.value = 0.5;
+        n.connect(f); f.connect(g); g.connect(d); n.start(audioCtx.currentTime + at);
+      }
+      function synthAudio(slot) {
+        try {
+          const seq = (a, step, len, type, vol) => a.forEach((f, i) => tone(f, i * step, len, type, vol));
+          if (slot === 'click') tone(900, 0, 0.06, 'triangle', 0.12, 500);
+          else if (slot === 'buzz') { [1, 2.76, 5.4, 8.9].forEach((m, k) => tone(520 * m, 0, 1 / (k + 1), 'sine', 0.25 / (k + 1))); tone(130, 0, 0.18, 'sine', 0.4, 60); }
+          else if (slot === 'correct') { [659, 988, 1319].forEach((f, i) => [1, 2.76, 5.4].forEach((m, k) => tone(f * m, i * 0.11, 1.1 / (k + 1), 'sine', 0.2 / (k * 2 + 1)))); applause(0.25, 1.8); }
+          else if (slot === 'wrong') { tone(150, 0, 0.55, 'sawtooth', 0.2, 90); tone(157, 0, 0.55, 'square', 0.1, 95); }
+          else if (slot === 'finale') { seq([110, 147, 196, 294], 0.22, 0.6, 'sawtooth', 0.12); }
+          else if (slot === 'winner') { seq([523, 659, 784, 1047, 784, 1047], 0.14, 0.5, 'triangle', 0.22); applause(0.3, 3); }
+          else seq([440, 660], 0.08, 0.2, 'triangle', 0.15);
+        } catch (_) {}
+      }
+      document.addEventListener('click', (e) => { if (e.target.closest('button')) { audioReady = true; synthAudio('click'); } });
+      // sesler/<ad>.mp3 varsa senin sesin, yoksa bilgisayar sesi
+      function say(name, text) {
+        if (!voiceOn || !audioReady) return;
+        try { speechSynthesis.cancel(); } catch (_) {}
+        new Audio(`./audio/${{ elendi: 'eliminated', cevap: 'go_on', sampiyon: 'victory' }[name] || name}.mp3`).play().catch(() => speak(text));
+      }
+      function speak(text) {
+        if (!voiceOn || !audioReady || !('speechSynthesis' in window)) return;
+        try {
+          speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.98;
+          const tr = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('tr'));
+          u.voice = tr.find((v) => /natural|online|google/i.test(v.name)) || tr[0] || null; speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      const state = {
+        phase: 'lobby', roomCode: '', gameMode: 'trivia', round: 0, totalRounds: 5, finaleRound: 0,
+        players: [], activeCategory: null, votes: {}, voteCounts: {}, optionsRevealed: false,
+        currentQuestion: null, answers: {}, assignedCards: {}, sabotageSentRound: {}, sabotageLog: [],
+        ticker: 'Stüdyo hazır.', lastElim: null, championId: null, effects: {}, eliminatedOpts: {}, timeLeft: 0
+      };
+      let peer = null, role = null, hostCorrect = null, usedQ = new Set(), timerId = null, readId = null;
+      const conns = new Map();
+      let myPhoto = '', pConn = null, myId = null, myAvatar = AVATARS[0].id, myVote = null, myAns = null, myTarget = null, paintCleared = false, selectedTvGame = 'trivia';
+
+      const el = (id) => document.getElementById(id);
+      const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const makeCode = () => { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let out = ''; for (let i = 0; i < 6; i++) out += ch[Math.floor(Math.random() * ch.length)]; return out; };
+      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const getAv = (id) => AVATARS.find((a) => a.id === id) || AVATARS[0];
+
+      function clearTimers() { if (timerId) { clearInterval(timerId); timerId = null; } if (readId) { clearTimeout(readId); readId = null; } }
+      function resetPeer() { clearTimers(); conns.forEach((c) => { try { c.close(); } catch (_) {} }); conns.clear(); if (pConn) { try { pConn.close(); } catch (_) {} pConn = null; } if (peer) { try { peer.destroy(); } catch (_) {} peer = null; } }
+
+      function route(name) {
+        ['screenHero', 'screenCode', 'screenGames', 'screenTvSelect', 'screenInfo', 'screenGame'].forEach((id) => el(id).classList.add('hidden'));
+        if (name === 'hero') el('screenHero').classList.remove('hidden');
+        else if (name === 'code') { el('screenCode').classList.remove('hidden'); el('roomCodeInput').focus(); }
+        else if (name === 'games') el('screenGames').classList.remove('hidden');
+        else if (name === 'tv') { el('screenTvSelect').classList.remove('hidden'); ensureTvSelectRoom(); }
+        else if (['how', 'guides', 'faq', 'collab'].includes(name)) {
+          el('screenInfo').classList.remove('hidden');
+          const pages = {
+            how: '<h2>Nasıl Çalışır?</h2><p style="margin-top:10px;color:var(--muted);">1. TV\'de oda açın. 2. Telefonla QR okutun veya kodu yazın. 3. 6 karakterden birini seçip yarışmaya katılın.</p>',
+            guides: '<h2>Rehberler</h2><p style="margin-top:10px;color:var(--muted);">SORU GÜNCELLE önce isteğe bağlı JSON/API kaynağını dener, ardından dönen Türkçe mega havuzu tekilleştirerek localStorage’a ekler.</p>',
+            faq: '<h2>SSS</h2><p style="margin-top:10px;color:var(--muted);">Misafirlerin uygulama yüklemesine veya hesap açmasına gerek yoktur.</p>',
+            collab: '<h2>İş Birliği</h2><p style="margin-top:10px;color:var(--muted);">Özel soru paketleri ve etkinlik sahneleri için stüdyo ekibiyle iletişime geçebilirsiniz.</p>'
+          };
+          el('infoBox').innerHTML = pages[name];
+        }
+      }
+
+      function renderTvCarousel() {
+        const box = el('tvCarousel');
+        box.innerHTML = TV_GAMES.map((g) => `<article class="comic-card ${selectedTvGame === g.id ? 'active' : ''}" data-tvgame="${g.id}"><span class="comic-ribbon ${g.tagClass}">${g.tag}</span><div style="height:145px;background:${g.bg};display:flex;align-items:center;justify-content:center;border-bottom:4px solid var(--ink);"><div class="buzz-logo" style="font-size:1.75rem;">${esc(g.title.split(' ')[0])}</div></div><div class="comic-card-body"><div><div class="comic-card-sub">${esc(g.sub)}</div><div class="comic-card-title">${esc(g.title)}</div><div class="comic-card-desc">${esc(g.desc)}</div></div></div></article>`).join('');
+        box.querySelectorAll('.comic-card').forEach((card) => card.addEventListener('click', () => { selectedTvGame = card.dataset.tvgame; renderTvCarousel(); }));
+      }
+      function ensureTvSelectRoom() {
+        if (role !== 'host' || !peer) {
+          state.roomCode = makeCode();
+          const url = `${location.origin}${location.pathname}#${state.roomCode}`;
+          el('selectRoomCode').textContent = state.roomCode;
+          el('selectQrImg').src = qrData(url);
+        }
+        renderTvCarousel();
+      }
+
+      function openHostStage(mode = selectedTvGame) {
+        unlockAudio(); resetPeer(); role = 'host'; state.gameMode = mode;
+        const meta = TV_GAMES.find((g) => g.id === mode) || TV_GAMES[0];
+        el('hostModeTitle').textContent = meta.title;
+        if (!state.roomCode || state.roomCode.length !== 6) state.roomCode = makeCode();
+        usedQ = new Set();
+        Object.assign(state, {
+          phase: 'lobby', round: 0, totalRounds: Number(el('roundCountSelect').value) || 5, finaleRound: 0,
+          players: [], activeCategory: null, votes: {}, voteCounts: {}, optionsRevealed: false,
+          currentQuestion: null, answers: {}, assignedCards: {}, sabotageSentRound: {}, sabotageLog: [],
+          ticker: `${meta.title} lobisi hazır.`, lastElim: null, championId: null, effects: {}, eliminatedOpts: {}, timeLeft: 0
+        });
+        el('hostCodeLabel').textContent = state.roomCode;
+        el('hostQrImg').src = qrData(`${location.origin}${location.pathname}#${state.roomCode}`);
+        ['screenHero', 'screenCode', 'screenGames', 'screenTvSelect', 'screenInfo'].forEach((id) => el(id).classList.add('hidden'));
+        el('screenGame').classList.remove('hidden'); el('hostStage').classList.remove('hidden'); el('playerStage').classList.add('hidden');
+        updateBankCountUi(); renderHost();
+        el('hostStatus').textContent = 'Oda açılıyor...';
+        peer = new Peer(PEER_PREFIX + state.roomCode, { debug: 0 });
+        peer.on('open', () => { el('hostStatus').textContent = 'Yayında'; el('hostDot').className = 'dot online'; });
+        peer.on('connection', handlePlayerConn);
+        peer.on('error', (err) => { el('hostStatus').textContent = 'Hata: ' + err.type; el('hostDot').className = 'dot error'; });
+      }
+
+      function syncAll() { const msg = { type: 'state_sync', state }; conns.forEach((c) => { if (c.open) { try { c.send(msg); } catch (_) {} } }); }
+      function fxOf(pid) { if (!state.effects[pid]) state.effects[pid] = { freezeUntil: 0, stunUntil: 0, paintUntil: 0, bugsUntil: 0, shield: false, fifty: false }; return state.effects[pid]; }
+
+      function handlePlayerConn(conn) {
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'join') {
+            const pid = conn.peer, exists = state.players.some((p) => p.id === pid);
+            if (!exists && state.players.length >= MAX_PLAYERS) { conn.send({ type: 'join_rejected', reason: 'Oda dolu (maks 6 oyuncu).' }); return; }
+            const name = String(msg.name || 'Oyuncu').trim().slice(0, 14) || 'Oyuncu';
+            const avId = AVATARS.some((a) => a.id === msg.avatar) ? msg.avatar : AVATARS[0].id;
+            const av = getAv(avId);
+            const photo = typeof msg.photo === 'string' && msg.photo.length < 60000 ? msg.photo : '';
+            const player = { id: pid, name, photo, avatar: avId, score: 0, hp: 3, eliminated: false, correct: 0, asked: 0, thrown: 0, hit: 0 };
+            const idx = state.players.findIndex((p) => p.id === pid);
+            if (idx >= 0) state.players[idx] = { ...state.players[idx], ...player }; else state.players.push(player);
+            fxOf(pid); conns.set(pid, conn); playSlot('buzz');
+            state.ticker = `${av.label} (${name}): ${av.roast}`;
+            say('katildi', `${name} ${av.label} olarak katıldı. ${av.roast}`);
+            conn.send({ type: 'join_accepted', player, state }); renderHost(); syncAll();
+          }
+          if (msg.type === 'vote_category' && state.phase === 'vote' && CATEGORIES.includes(msg.category)) {
+            state.votes[conn.peer] = msg.category; recalcVotes(); renderHost(); syncAll();
+            const alive = state.players.filter((p) => !p.eliminated).length;
+            if (alive > 0 && Object.keys(state.votes).length >= alive) finishVote();
+          }
+          if (msg.type === 'submit_answer' && (state.phase === 'question' || state.phase === 'finale') && state.optionsRevealed) {
+            const pid = conn.peer, pl = state.players.find((p) => p.id === pid);
+            if (!pl || pl.eliminated || state.answers[pid]) return;
+            const fx = fxOf(pid); if (fx.freezeUntil && Date.now() < fx.freezeUntil) return;
+            const opt = String(msg.opt || '').toUpperCase();
+            if (!['A', 'B', 'C', 'D'].includes(opt) || (state.eliminatedOpts[pid] || []).includes(opt)) return;
+            const ok = opt === hostCorrect, earned = ok ? (150 + Math.round(Math.max(0, state.timeLeft) * 15)) : 0;
+            state.answers[pid] = { opt, ok, earned }; pl.asked += 1; if (ok) { pl.score += earned; pl.correct += 1; }
+            playSlot('buzz'); renderHost(); syncAll();
+            const alive = state.players.filter((p) => !p.eliminated);
+            if (alive.length > 0 && alive.every((p) => Boolean(state.answers[p.id]))) enterReveal();
+          }
+          if (msg.type === 'use_sabotage' && state.phase === 'sabotage') {
+            if (state.sabotageSentRound[conn.peer] === state.round) return;
+            const cardId = state.assignedCards[conn.peer], card = SABOTAGE_POOL[cardId], actor = state.players.find((p) => p.id === conn.peer && !p.eliminated);
+            if (!actor || !card) return;
+            const now = Date.now(), aFx = fxOf(actor.id); let line = '';
+            actor.thrown += 1;
+            if (card.kind === 'self') {
+              if (cardId === 'shield') { aFx.shield = true; line = `${actor.name} → Kalkan taktı! 🛡️`; playSlot('shield'); }
+              else { aFx.fifty = true; line = `${actor.name} → 50/50 hazırladı! ✂️`; playSlot('buzz'); }
+            } else {
+              const target = state.players.find((p) => p.id === msg.targetId && !p.eliminated && p.id !== actor.id);
+              if (!target) return;
+              const tFx = fxOf(target.id), tAv = getAv(target.avatar);
+              if (cardId === 'surprise') {
+                const r = Math.floor(Math.random() * 3);
+                if (r === 0) { actor.score += 120; line = `Sürpriz! ${actor.name} +120 puan! 🎲`; }
+                else if (r === 1) { aFx.shield = true; line = `Sürpriz! ${actor.name} Kalkan kazandı! 🛡️`; }
+                else if (tFx.shield) { tFx.shield = false; line = `Kalkan blokladı! ${target.name} 🛡️`; }
+                else { tFx.bugsUntil = now + 13000; target.hit += 1; line = `${target.name}: "${tAv.hitLine}" 🪲`; }
+              } else if (tFx.shield) { tFx.shield = false; line = `Kalkan blokladı! ${target.name} 🛡️`; playSlot('shield'); }
+              else {
+                target.hit += 1;
+                if (cardId === 'freeze') { tFx.freezeUntil = now + 4000; line = `${actor.name} → ${target.name} (${tAv.label}): Dondurma ❄️`; }
+                else if (cardId === 'stun') { tFx.stunUntil = now + 4500; line = `${target.name}: "${tAv.hitLine}" 💫`; }
+                else if (cardId === 'paint') { tFx.paintUntil = now + 16000; line = `${actor.name} → ${target.name}: Boya 🎨`; }
+                else if (cardId === 'bugs') { tFx.bugsUntil = now + 14000; line = `${target.name}: "${tAv.hitLine}" 🪲`; }
+                playSlot(cardId);
+              }
+            }
+            state.sabotageSentRound[actor.id] = state.round;
+            state.sabotageLog.push({ round: state.round, text: line });
+            state.ticker = line; boom(line);  renderHost(); syncAll();
+          }
+        });
+        conn.on('close', () => { state.players = state.players.filter((p) => p.id !== conn.peer); conns.delete(conn.peer); renderHost(); syncAll(); });
+      }
+
+      function recalcVotes() { const c = {}; CATEGORIES.forEach((k) => { c[k] = 0; }); Object.values(state.votes).forEach((k) => { if (c[k] !== undefined) c[k]++; }); state.voteCounts = c; }
+      function startMatch() {
+        clearTimers(); state.totalRounds = Number(el('roundCountSelect').value) || 5;
+        state.phase = 'vote'; state.round = 0; state.finaleRound = 0; state.championId = null;
+        state.votes = {}; state.sabotageLog = []; state.effects = {}; state.lastElim = null;
+        state.players.forEach((p) => { p.score = 0; p.hp = 3; p.eliminated = false; p.correct = 0; p.asked = 0; p.thrown = 0; p.hit = 0; fxOf(p.id); });
+        recalcVotes(); state.ticker = 'Kategori oylaması başladı!'; say('oylama', state.ticker);
+        startTimer(10, finishVote); renderHost(); syncAll();
+      }
+      function finishVote() {
+        clearTimers(); recalcVotes(); let maxV = -1, top = [];
+        CATEGORIES.forEach((c) => { const v = state.voteCounts[c] || 0; if (v > maxV) { maxV = v; top = [c]; } else if (v === maxV) top.push(c); });
+        state.activeCategory = top[Math.floor(Math.random() * top.length)]; startQuestion(1, 'question');
+      }
+      function pickQuestion(cat) {
+        const pool = QUESTION_BANK[cat] || BASE_BANK['Genel Kültür'];
+        const avail = pool.map((it, i) => ({ it, k: `${cat}:${normQ(it.q) || i}` })).filter((x) => !usedQ.has(x.k));
+        const pick = avail.length ? avail[Math.floor(Math.random() * avail.length)] : { it: pool[0], k: 'fallback' };
+        usedQ.add(pick.k); return pick.it;
+      }
+      function startQuestion(num, mode) {
+        clearTimers(); state.phase = mode; if (mode === 'question') state.round = num; else state.finaleRound = num;
+        state.optionsRevealed = false; state.answers = {}; state.eliminatedOpts = {};
+        const cat = mode === 'finale' ? CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)] : state.activeCategory;
+        const qObj = pickQuestion(cat); hostCorrect = qObj.ans;
+        state.currentQuestion = { category: cat, q: qObj.q, opts: qObj.opts };
+        const wrongs = ['A', 'B', 'C', 'D'].filter((L) => L !== hostCorrect);
+        state.players.forEach((p) => { const fx = fxOf(p.id); if (fx.fifty) { state.eliminatedOpts[p.id] = [...wrongs].sort(() => Math.random() - 0.5).slice(0, 2); fx.fifty = false; } });
+        speak(qObj.q); renderHost(); syncAll();
+        readId = setTimeout(() => { state.optionsRevealed = true;
+          Object.values(state.effects).forEach((fx) => ['freezeUntil', 'stunUntil', 'paintUntil', 'bugsUntil'].forEach((k) => { if (fx[k]) fx[k] = Date.now() + 10000; }));
+          setTimeout(() => { if (role === 'host') { renderHost(); syncAll(); } }, 10100);
+          startTimer(15, enterReveal); renderHost(); syncAll(); }, 2500);
+      }
+      function enterReveal() {
+        clearTimers(); const wasFinale = state.phase === 'finale', elim = [], roasts = [];
+        state.players.forEach((p) => {
+          if (p.eliminated) return; const a = state.answers[p.id];
+          if (a && a.ok) playSlot('correct');
+          else {
+            playSlot('wrong');
+            if (wasFinale) {
+              p.hp = Math.max(0, p.hp - 1);
+              if (p.hp <= 0) { p.eliminated = true; elim.push(p.name); roasts.push(`${p.name}: "${getAv(p.avatar).elimLine}"`); }
+            }
+          }
+        });
+        state.lastElim = elim.length ? elim.join(', ') : null; state.phase = 'reveal';
+        state.currentQuestion = { ...state.currentQuestion, correctAns: hostCorrect, wasFinale };
+        state.ticker = roasts.length ? roasts.join(' • ') : `Doğru cevap ${hostCorrect}!`;
+        const ok = state.players.filter((p) => !p.eliminated && state.answers[p.id]?.ok).map((p) => p.name);
+        const text = (elim.length ? `${elim.join(' ve ')} elendi. ` : '') + (ok.length ? `${ok.join(', ')} doğru bildi!` : 'Kimse bilemedi!');
+        state.ticker = text;
+        if (voiceOn && audioReady) { const v = new Audio(`./audio/${elim.length ? 'eliminated' : 'go_on'}.mp3`); v.onended = () => speak(text); v.play().catch(() => speak(text)); }
+        const token = state.currentQuestion;
+        setTimeout(() => { if (role === 'host' && state.phase === 'reveal' && state.currentQuestion === token) el(el('tvSabotageBtn').classList.contains('hidden') ? 'tvNextBtn' : 'tvSabotageBtn').click(); }, 5000);
+        renderHost(); syncAll();
+      }
+      function startSabotage() {
+        clearTimers(); state.phase = 'sabotage'; state.effects = {}; state.assignedCards = {}; state.sabotageSentRound = {};
+        state.players.filter((p) => !p.eliminated).forEach((p) => { state.assignedCards[p.id] = SABOTAGE_IDS[Math.floor(Math.random() * SABOTAGE_IDS.length)]; });
+        state.ticker = 'Sabotaj zamanı! Kartını seç ve hedefini vur!'; ;
+        startTimer(11, () => startQuestion(state.round + 1, 'question')); renderHost(); syncAll();
+      }
+      function startFinale() {
+        const ranked = [...state.players].sort((a, b) => b.score - a.score);
+        const hi = ranked[0]?.score ?? 0, lo = ranked[ranked.length - 1]?.score ?? 0;
+        state.players.forEach((p) => { p.eliminated = false; p.hp = hi === lo ? 2 : (p.score === hi ? 3 : (p.score === lo ? 1 : 2)); });
+        state.ticker = 'Final ani ölüm! Lider 3, orta 2, sonuncu 1 can!'; say('final-anonsu', state.ticker);
+        startQuestion(1, 'finale');
+      }
+      function finishEnd() {
+        clearTimers(); const alive = state.players.filter((p) => !p.eliminated), pool = alive.length ? alive : state.players;
+        const sorted = [...pool].sort((a, b) => (b.hp - a.hp) || (b.score - a.score));
+        state.championId = sorted[0]?.id || null; state.phase = 'end'; void 0;
+        if (sorted[0]) say('sampiyon', `Şampiyon ${sorted[0].name}!`); renderHost(); syncAll();
+      }
+      function startTimer(sec, onDone) {
+        state.timeLeft = sec; const max = sec;
+        const paint = () => { el('hostTimerBadge').textContent = Math.ceil(state.timeLeft) + 's'; el('hostTimerBar').style.width = Math.max(0, (state.timeLeft / max) * 100) + '%'; };
+        paint();
+        timerId = setInterval(() => { state.timeLeft = Math.max(0, +(state.timeLeft - 0.25).toFixed(2)); paint(); if (state.timeLeft <= 0) { clearTimers(); onDone(); } }, 250);
+      }
+
+      let fxMode = '', fxTimer = 0;
+      function fxCanvas(mode) {
+        if (mode === fxMode) return; fxMode = mode; clearInterval(fxTimer);
+        el('fxCv')?.remove(); if (!mode) return;
+        const c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext('2d'), R = Math.random;
+        c.id = 'fxCv'; c.style.cssText = 'position:fixed;inset:0;z-index:9000;touch-action:none'; document.body.append(c);
+        const crack = (px, py) => { x.strokeStyle = '#fff'; x.shadowColor = '#0369a1'; x.shadowBlur = 4;
+          for (let n = 0; n < 7; n++) { let a = R() * 6.28, cx = px, cy = py; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx, cy); for (let k = 0; k < 5; k++) { a += R() - 0.5; cx += Math.cos(a) * 28; cy += Math.sin(a) * 28; x.lineTo(cx, cy); } x.stroke(); } tone(2400 + R() * 1800, 0, 0.08, 'triangle', 0.12, 600); };
+        if (mode === 'ice') {
+          const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#e0f7ffaa'); g.addColorStop(0.5, '#38bdf866'); g.addColorStop(1, '#f0fbffbb'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+          fxTimer = setInterval(() => crack(R() * W, R() * H), 1100);
+          c.onpointerdown = (e) => crack(e.clientX, e.clientY);
+        } else {
+          for (let n = 0; n < 45; n++) { x.fillStyle = ['#ec4899', '#22c55e', '#f59e0b', '#8b5cf6'][n % 4]; const px = R() * W, py = R() * H; for (let k = 0; k < 9; k++) { x.beginPath(); x.arc(px + (R() - 0.5) * 110, py + (R() - 0.5) * 110, 12 + R() * 45, 0, 7); x.fill(); } }
+          c.onpointermove = c.onpointerdown = (e) => { x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(e.clientX, e.clientY, 38, 0, 7); x.fill(); };
+        }
+      }
+      function boom(text) {
+        const d = document.createElement('div'); d.className = 'boom'; d.textContent = text; document.body.append(d); setTimeout(() => d.remove(), 2200);
+      }
+      setInterval(() => {
+        if (role !== 'host' || state.phase !== 'sabotage') return;
+        const ids = Object.keys(state.assignedCards);
+        if (ids.length && ids.every((id) => state.sabotageSentRound[id])) state.timeLeft = Math.min(state.timeLeft, 2.5);
+      }, 300);
+      function renderStage() {
+        const box = el('hostGame'); let st = el('tvStage');
+        if (!st) { st = document.createElement('div'); st.id = 'tvStage'; box.prepend(st); }
+        el('hostPlayersGrid').style.display = state.phase === 'lobby' ? '' : 'none';
+        if (state.phase === 'lobby' || state.phase === 'end') { st.innerHTML = ''; return; }
+        const now = Date.now(), ask = state.phase === 'question' || state.phase === 'finale', rev = state.phase === 'reveal';
+        const actor = (p) => {
+          const fx = state.effects[p.id] || {}, a = state.answers[p.id];
+          const ice = fx.freezeUntil > now ? '<i class="ice"></i>' : '', stun = fx.stunUntil > now ? '<b class="stun">💫</b>' : '';
+          const move = p.eliminated ? 'out' : rev ? (a && a.ok ? 'win' : 'lose') : 'idle';
+          const pod = ask || rev ? `<div class="pod ${rev ? (a && a.ok ? 'ok' : 'no') : a ? 'lock' : ''}"><strong>${rev ? (a ? a.opt : '–') : a ? '✔' : '?'}</strong><small>${p.score}</small></div>` : '';
+          return `<div class="actor"><span class="tag">${esc(p.name)}</span><div class="body ${move}">${renderCharSvg(p.avatar, 92, p.photo)}${ice}${stun}</div>${pod}</div>`;
+        };
+        if (state.phase === 'vote') {
+          el('tvVoteGrid').style.display = 'none';
+          const waiting = state.players.filter((p) => !state.votes[p.id]);
+          st.innerHTML = `<div class="doors">${CATEGORIES.map((c) => `<div class="door"><h3>${esc(c)}</h3><div class="row">${state.players.filter((p) => state.votes[p.id] === c).map(actor).join('')}</div></div>`).join('')}</div><div class="row">${waiting.map(actor).join('')}</div>`;
+        } else st.innerHTML = `<div class="row">${state.players.map(actor).join('')}</div>`;
+      }
+
+      function renderHost() {
+        updateBankCountUi(); el('hostCount').textContent = state.players.length; el('startMatchBtn').disabled = state.players.length < 1; el('hostTicker').textContent = state.ticker;
+        const now = Date.now(), g = el('hostPlayersGrid'); g.innerHTML = '';
+        for (let i = 0; i < MAX_PLAYERS; i++) {
+          const p = state.players[i], d = document.createElement('div');
+          if (p) {
+            const av = getAv(p.avatar), fx = state.effects[p.id] || {};
+            const paint = fx.paintUntil && now < fx.paintUntil, bugs = fx.bugsUntil && now < fx.bugsUntil;
+            const frozen = fx.freezeUntil && now < fx.freezeUntil, stunned = fx.stunUntil && now < fx.stunUntil;
+            let rigCls = 'rig-idle';
+            if (p.eliminated) rigCls = 'rig-droop';
+            else if (state.phase === 'reveal') rigCls = state.answers[p.id]?.ok ? 'rig-jump' : 'rig-wrong';
+            else if (state.phase === 'question' || state.phase === 'finale') rigCls = 'rig-think';
+            d.className = 'p-slot filled' + (p.eliminated ? ' elim' : '') + (fx.shield ? ' rig-shield' : '');
+            d.style.setProperty('--slot-color', av.color);
+            d.innerHTML = `
+              ${paint ? '<svg class="slot-paint" viewBox="0 0 120 120"><circle cx="30" cy="35" r="24" fill="#ff2a85"/><circle cx="88" cy="54" r="26" fill="#ffd600"/><circle cx="60" cy="92" r="26" fill="#00f0ff"/></svg>' : ''}
+              ${frozen ? '<div class="slot-frost"></div>' : ''}
+              ${bugs ? '<div class="slot-bugs"><span class="mini-bug" style="left:8%;top:14%;">🪲</span><span class="mini-bug" style="left:60%;top:48%;">🪳</span></div>' : ''}
+              <div class="char-rig ${rigCls}">${renderCharSvg(p.avatar, 64, p.photo)}${stunned ? '<span class="rig-stun-stars">💫</span>' : ''}</div>
+              <div style="font-weight:900;position:relative;z-index:2;">${esc(p.name)}</div>
+              <div style="font-size:0.76rem;color:var(--gold);position:relative;z-index:2;">${av.label} • ${p.score}p</div>
+              <div style="position:relative;z-index:2;">${p.eliminated ? '💀' : '❤️'.repeat(p.hp)} ${fx.shield ? '🛡️' : ''}</div>`;
+          } else { d.className = 'p-slot'; d.innerHTML = `<span style="opacity:0.35;font-weight:800;">SLOT ${i + 1}</span>`; }
+          g.appendChild(d);
+        }
+        renderStage();
+        if (state.phase === 'lobby') { el('hostLobby').classList.remove('hidden'); el('hostGame').classList.add('hidden'); return; }
+        el('hostLobby').classList.add('hidden'); el('hostGame').classList.remove('hidden');
+        ['tvVoteBox', 'tvQuestionBox', 'tvRevealBox', 'tvSabotageBox', 'tvEndBox'].forEach((id) => el(id).classList.add('hidden'));
+        if (state.phase === 'vote') {
+          el('hostPhaseBadge').textContent = 'KATEGORİ OYLAMASI'; el('tvVoteBox').classList.remove('hidden');
+          el('tvVoteGrid').innerHTML = CATEGORIES.map((c) => `<div class="opt-card"><h3>${esc(c)}</h3><div style="color:var(--cyan);font-weight:900;">${state.voteCounts[c] || 0} Oy</div></div>`).join('');
+        } else if (state.phase === 'question' || state.phase === 'finale') {
+          el('hostPhaseBadge').textContent = state.phase === 'finale' ? `🔥 FİNAL #${state.finaleRound}` : `${state.currentQuestion.category} • ${state.round}/${state.totalRounds}`;
+          el('tvQuestionBox').classList.remove('hidden'); el('tvQText').textContent = state.currentQuestion.q;
+          el('tvQReadHint').classList.toggle('hidden', state.optionsRevealed); el('tvOptsGrid').classList.toggle('hidden', !state.optionsRevealed);
+          const L = ['A', 'B', 'C', 'D'];
+          el('tvOptsGrid').innerHTML = state.currentQuestion.opts.map((t, i) => `<div class="opt-card"><strong>${L[i]}.</strong> ${esc(t)}</div>`).join('');
+        } else if (state.phase === 'reveal') {
+          el('hostPhaseBadge').textContent = 'İFŞA'; el('tvRevealBox').classList.remove('hidden');
+          el('tvElimBanner').classList.toggle('hidden', !state.lastElim); if (state.lastElim) el('tvElimBanner').textContent = `💀 ELENDİ: ${state.lastElim}`;
+          const L = ['A', 'B', 'C', 'D'];
+          el('tvRevealGrid').innerHTML = state.currentQuestion.opts.map((t, i) => {
+            const k = L[i], ok = k === hostCorrect;
+            const voters = state.players.filter((p) => state.answers[p.id]?.opt === k).map((p) => `<span class="voter-chip">${renderCharSvg(p.avatar, 24, p.photo)} ${esc(p.name)}</span>`).join('');
+            return `<div class="opt-card ${ok ? 'correct' : 'dimmed'}"><strong>${k}.</strong> ${esc(t)} ${ok ? '✅' : ''}<div>${voters}</div></div>`;
+          }).join('');
+          const alive = state.players.filter((p) => !p.eliminated).length;
+          if (state.currentQuestion.wasFinale) { el('tvSabotageBtn').classList.add('hidden'); el('tvNextBtn').textContent = (alive <= 1 || state.finaleRound >= 8) ? '🏆 Podyum' : '🔥 Final Sorusu'; el('tvNextBtn').dataset.act = (alive <= 1 || state.finaleRound >= 8) ? 'end' : 'fin_next'; }
+          else if (state.round >= state.totalRounds) { el('tvSabotageBtn').classList.add('hidden'); el('tvNextBtn').textContent = '🔥 Final Ani Ölüm'; el('tvNextBtn').dataset.act = 'finale'; }
+          else { el('tvSabotageBtn').classList.remove('hidden'); el('tvNextBtn').textContent = 'Sonraki Soru ➡️'; el('tvNextBtn').dataset.act = 'next'; }
+        } else if (state.phase === 'sabotage') {
+          el('hostPhaseBadge').textContent = 'SABOTAJ'; el('tvSabotageBox').classList.remove('hidden');
+          const logs = state.sabotageLog.filter((x) => x.round === state.round);
+          el('tvSabFeed').innerHTML = logs.length ? logs.map((x) => `<div class="opt-card">${esc(x.text)}</div>`).join('') : '<div class="opt-card">Kartlar bekleniyor...</div>';
+        } else if (state.phase === 'end') {
+          el('hostPhaseBadge').textContent = 'ŞAMPİYONLUK'; el('tvEndBox').classList.remove('hidden');
+          const sorted = [...state.players].sort((a, b) => (Number(b.id === state.championId) - Number(a.id === state.championId)) || (b.score - a.score));
+          el('tvChampTitle').textContent = sorted[0] ? `🏆 ${esc(sorted[0].name)}` : '🏆 Bitti';
+          el('tvPodium').innerHTML = sorted.slice(0, 3).map((p, i) => `<div class="podium-card ${i === 0 ? 'r1' : ''}"><div style="font-size:2rem;">${['🥇', '🥈', '🥉'][i]}</div>${renderCharSvg(p.avatar, 54, p.photo)}<div style="font-weight:900;">${esc(p.name)}</div><div style="color:var(--green);">${p.score}p</div></div>`).join('');
+          el('tvStatsBody').innerHTML = sorted.map((p) => {
+            const acc = p.asked ? Math.round((p.correct / p.asked) * 100) : 0;
+            return `<tr><td>${esc(p.name)} (${getAv(p.avatar).label})</td><td>${p.score}</td><td>${p.eliminated ? '💀' : '❤️'.repeat(p.hp)}</td><td>%${acc}</td><td>${p.thrown}</td><td>${p.hit}</td></tr>`;
+          }).join('');
+        }
+      }
+
+      function renderAvatars() {
+        el('avatarGrid').innerHTML = AVATARS.map((a) => `<button type="button" class="avatar-btn ${a.id === myAvatar ? 'selected' : ''}" data-av="${a.id}">${renderCharSvg(a.id, 48)}<strong style="font-size:0.78rem;">${a.label}</strong></button>`).join('');
+        el('avatarGrid').querySelectorAll('.avatar-btn').forEach((b) => b.addEventListener('click', () => { myAvatar = b.dataset.av; renderAvatars(); }));
+      }
+      function openJoinModal(code) {
+        const clean = normCode(code);
+        if (clean.length < 4) { el('codeAlert').textContent = 'Geçerli oda kodu girin.'; el('codeAlert').classList.remove('hidden'); return; }
+        el('codeAlert').classList.add('hidden'); el('modalCodeBadge').textContent = clean; el('joinError').classList.add('hidden');
+        renderAvatars(); el('joinModal').classList.remove('hidden'); el('playerNameInput').focus();
+      }
+      function connectPlayer() {
+        const code = normCode(el('modalCodeBadge').textContent), name = el('playerNameInput').value.trim();
+        if (!name) { el('joinError').textContent = 'Takma ad yazın.'; el('joinError').classList.remove('hidden'); return; }
+        unlockAudio(); resetPeer(); role = 'player'; myVote = null; myAns = null; myTarget = null; paintCleared = false;
+        peer = new Peer({ debug: 0 });
+        const fail = () => { el('joinError').textContent = 'Odaya bağlanılamadı. Kodu kontrol edin, TV ile aynı Wi-Fi ağında olun ve tekrar deneyin.'; el('joinError').classList.remove('hidden'); };
+        peer.on('error', fail);
+        peer.on('open', (id) => {
+          myId = id; pConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+          pConn.on('open', () => pConn.send({ type: 'join', name, avatar: myAvatar, photo: myPhoto }));
+          pConn.on('data', (msg) => {
+            if (msg.type === 'join_rejected') { el('joinError').textContent = msg.reason; el('joinError').classList.remove('hidden'); }
+            if (msg.type === 'join_accepted') {
+              el('joinModal').classList.add('hidden');
+              ['screenHero', 'screenCode', 'screenGames', 'screenTvSelect', 'screenInfo'].forEach((id) => el(id).classList.add('hidden'));
+              el('screenGame').classList.remove('hidden'); el('hostStage').classList.add('hidden'); el('playerStage').classList.remove('hidden');
+              const av = getAv(msg.player.avatar);
+              el('pAvRig').innerHTML = renderCharSvg(msg.player.avatar, 80, msg.player.photo); el('pAvName').textContent = msg.player.name; el('pAvRoast').textContent = av.roast; el('pHudName').textContent = `${av.label} • ${msg.player.name}`;
+              syncPlayer(msg.state);
+            }
+            if (msg.type === 'state_sync') syncPlayer(msg.state);
+          });
+        });
+      }
+      function applyPlayerFx() {
+        const fx = state.effects?.[myId] || {}, now = Date.now();
+        el('pHudShield').textContent = fx.shield ? '🛡️' : '';
+        const frozen = Boolean(fx.freezeUntil && now < fx.freezeUntil && (state.phase === 'question' || state.phase === 'finale'));
+        el('playerFreezeGlass').classList.toggle('hidden', !frozen); if (frozen) el('freezeSec').textContent = Math.ceil((fx.freezeUntil - now) / 1000);
+        fxCanvas(frozen ? 'ice' : (fx.paintUntil && Date.now() < fx.paintUntil && (state.phase === 'question' || state.phase === 'finale')) ? 'paint' : '');
+        el('playerStage').classList.toggle('fx-stun', Boolean(fx.stunUntil && now < fx.stunUntil));
+        const bugs = Boolean(fx.bugsUntil && now < fx.bugsUntil), bBox = el('playerBugOverlay');
+        bBox.classList.toggle('hidden', !bugs);
+        if (bugs && !bBox.children.length) bBox.innerHTML = ['🪲', '🪳', '🕷️', '🪲'].map((e, i) => `<div class="bug-item" style="left:${i * 22}%;top:${i * 18}%;">${e}</div>`).join('');
+        else if (!bugs) bBox.innerHTML = '';
+        el('playerPaintLayer').classList.toggle('hidden', !(fx.paintUntil && now < fx.paintUntil && !paintCleared));
+        if (!fx.paintUntil || now >= fx.paintUntil) paintCleared = false;
+        return frozen;
+      }
+      function syncPlayer(next) {
+        const prevP = state.phase, prevR = state.round, prevF = state.finaleRound;
+        Object.assign(state, next);
+        if (state.phase === 'vote' && prevP !== 'vote') myVote = null;
+        if ((state.phase === 'question' || state.phase === 'finale') && (prevP !== state.phase || prevR !== state.round || prevF !== state.finaleRound)) myAns = null;
+        if (state.phase === 'sabotage' && prevP !== 'sabotage') { myTarget = null; paintCleared = false; }
+        const me = state.players.find((p) => p.id === myId);
+        el('pHudScore').textContent = me?.score || 0;
+        el('pHudHp').textContent = state.phase === 'finale' || me?.eliminated ? (me?.eliminated ? '💀' : '❤️'.repeat(me?.hp || 0)) : '';
+        const frozen = applyPlayerFx();
+        ['pLobby', 'pVote', 'pPad', 'pReveal', 'pSab', 'pEnd'].forEach((id) => el(id).classList.add('hidden'));
+        if (state.phase === 'lobby') { el('pLobby').classList.remove('hidden'); el('pRoster').textContent = state.players.map((p) => `${getAv(p.avatar).label}: ${p.name}`).join(' • '); }
+        else if (state.phase === 'vote') {
+          el('pVote').classList.remove('hidden');
+          el('pVoteGrid').innerHTML = CATEGORIES.map((c) => `<button class="btn btn-cyan ${myVote === c ? 'btn-green' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+          el('pVoteGrid').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { myVote = b.dataset.cat; pConn?.send({ type: 'vote_category', category: myVote }); syncPlayer(state); }));
+        } else if (state.phase === 'question' || state.phase === 'finale') {
+          el('pPad').classList.remove('hidden'); const elim = state.eliminatedOpts?.[myId] || [];
+          document.querySelectorAll('.pad-btn').forEach((b) => { b.disabled = Boolean(me?.eliminated || !state.optionsRevealed || myAns || frozen || elim.includes(b.dataset.opt)); });
+          el('pPadStatus').textContent = me?.eliminated ? 'Elendin' : (frozen ? 'Donma aktif!' : (!state.optionsRevealed ? 'Soru okunuyor...' : (myAns ? `Seçildi: ${myAns}` : 'Şıkkını seç!')));
+        } else if (state.phase === 'reveal') {
+          el('pReveal').classList.remove('hidden'); const a = state.answers?.[myId];
+          el('pRevealText').textContent = me?.eliminated ? '💀 ELENDİN' : (a?.ok ? `✅ DOĞRU (+${a.earned})` : '❌ YANLIŞ / SÜRE');
+          el('pRevealSub').textContent = `Puan: ${me?.score || 0}`;
+        } else if (state.phase === 'sabotage') {
+          el('pSab').classList.remove('hidden'); const card = SABOTAGE_POOL[state.assignedCards?.[myId] || 'surprise'];
+          el('pCardIcon').textContent = card.icon; el('pCardName').textContent = card.name; el('pCardDesc').textContent = card.desc;
+          const needT = card.kind === 'attack'; el('pTargetWrap').classList.toggle('hidden', !needT);
+          const rivals = state.players.filter((p) => p.id !== myId && !p.eliminated);
+          if (needT && !rivals.some((r) => r.id === myTarget)) myTarget = rivals[0]?.id || null;
+          el('pTargetGrid').innerHTML = rivals.map((r) => `<button type="button" class="target-btn ${myTarget === r.id ? 'selected' : ''}" data-t="${r.id}">${getAv(r.avatar).label} • ${esc(r.name)}</button>`).join('');
+          el('pTargetGrid').querySelectorAll('.target-btn').forEach((b) => b.addEventListener('click', () => { myTarget = b.dataset.t; syncPlayer(state); }));
+          el('pSendSabBtn').disabled = Boolean(me?.eliminated || state.sabotageSentRound?.[myId] === state.round || (needT && !myTarget));
+        } else if (state.phase === 'end') {
+          el('pEnd').classList.remove('hidden'); el('pEndTitle').textContent = state.championId === myId ? '🏆 ŞAMPİYON SENSİN!' : 'Maç Bitti!'; el('pEndScore').textContent = `${me?.score || 0} Puan`;
+        }
+      }
+
+      document.querySelectorAll('[data-route]').forEach((b) => b.addEventListener('click', () => { const r = b.dataset.route; if (r === 'tv') openHostStage(selectedTvGame); else route(r); }));
+      document.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', () => openHostStage(b.dataset.launch)));
+      document.querySelectorAll('[data-action="refresh-q"]').forEach((b) => b.addEventListener('click', refreshQuestionsChain));
+      el('openAiSettingsBtn').addEventListener('click', () => { el('aiEndpointInput').value = localStorage.getItem(STORAGE_AI_URL_KEY) || ''; el('aiSettingsModal').classList.remove('hidden'); });
+      el('closeAiSettingsBtn').addEventListener('click', () => el('aiSettingsModal').classList.add('hidden'));
+      el('saveAiEndpointBtn').addEventListener('click', () => { localStorage.setItem(STORAGE_AI_URL_KEY, el('aiEndpointInput').value.trim()); el('aiSettingsModal').classList.add('hidden'); showToast('⚙️ API/JSON endpoint kaydedildi.'); });
+      el('roomCodeInput').addEventListener('input', (e) => { e.target.value = normCode(e.target.value); });
+      el('codeJoinBtn').addEventListener('click', () => openJoinModal(el('roomCodeInput').value));
+      el('closeJoinModalBtn').addEventListener('click', () => el('joinModal').classList.add('hidden'));
+      el('joinConfirmBtn').addEventListener('click', connectPlayer);
+      el('tvBackHeroBtn').addEventListener('click', () => { resetPeer(); route('hero'); });
+      el('tvMenuGamesBtn').addEventListener('click', () => { resetPeer(); route('games'); });
+      el('enterSelectedGameBtn').addEventListener('click', () => openHostStage(selectedTvGame));
+      el('unlockAudioBtn').addEventListener('click', unlockAudio); el('pAudioBtn').addEventListener('click', unlockAudio);
+      el('toggleVoiceBtn').addEventListener('click', () => { voiceOn = !voiceOn; el('toggleVoiceBtn').textContent = voiceOn ? '🎙️ Spiker: Açık' : '🔇 Spiker: Kapalı'; });
+      el('openCustomQBtn').addEventListener('click', () => el('customQModal').classList.remove('hidden'));
+      el('closeCustomQBtn').addEventListener('click', () => el('customQModal').classList.add('hidden'));
+      el('saveCustomQBtn').addEventListener('click', () => {
+        const q = el('cqText').value.trim(), a = el('cqA').value.trim(), b = el('cqB').value.trim(), c = el('cqC').value.trim(), d = el('cqD').value.trim();
+        if (!q || !a || !b || !c || !d) return;
+        const cat = el('cqCat').value, item = { q, opts: [a, b, c, d], ans: el('cqAns').value };
+        const cust = loadCustom(); cust[cat] = cust[cat] || []; cust[cat].push(item); saveCustom(cust);
+        const added = mergeList(QUESTION_BANK[cat], [item]); persistMergedBank(); updateBankCountUi();
+        el('cqText').value = el('cqA').value = el('cqB').value = el('cqC').value = el('cqD').value = '';
+        el('customQModal').classList.add('hidden'); showToast(`➕ Özel soru eklendi (+${added}).`);
+      });
+      el('cleanPaintBtn').addEventListener('click', () => { paintCleared = true; applyPlayerFx(); });
+      el('hostToSelectBtn').addEventListener('click', () => { resetPeer(); route('tv'); });
+      el('startMatchBtn').addEventListener('click', startMatch); el('tvSabotageBtn').addEventListener('click', startSabotage);
+      el('tvSabNextBtn').addEventListener('click', () => startQuestion(state.round + 1, 'question'));
+      el('tvNextBtn').addEventListener('click', () => {
+        const act = el('tvNextBtn').dataset.act;
+        if (act === 'finale') startFinale(); else if (act === 'fin_next') startQuestion(state.finaleRound + 1, 'finale'); else if (act === 'end') finishEnd(); else startQuestion(state.round + 1, 'question');
+      });
+      el('tvRematchBtn').addEventListener('click', startMatch); el('pLeaveBtn').addEventListener('click', () => { resetPeer(); route('code'); });
+      document.querySelectorAll('.pad-btn').forEach((b) => b.addEventListener('click', () => {
+        if ((state.phase !== 'question' && state.phase !== 'finale') || !state.optionsRevealed || myAns) return;
+        myAns = b.dataset.opt; pConn?.send({ type: 'submit_answer', opt: myAns }); syncPlayer(state);
+      }));
+      el('pSendSabBtn').addEventListener('click', () => {
+        if (state.phase !== 'sabotage') return;
+        const card = SABOTAGE_POOL[state.assignedCards?.[myId] || 'surprise'];
+        if (card.kind === 'attack' && !myTarget) return;
+        pConn?.send({ type: 'use_sabotage', targetId: myTarget });
+      });
+      setInterval(() => { if (role === 'player') applyPlayerFx(); }, 400);
+
+      updateBankCountUi();
+      el('homeBtn').onclick = () => {
+        resetPeer(); role = null; state.roomCode = ''; state.phase = 'lobby'; state.players = [];
+        el('joinModal').classList.add('hidden'); el('playerStage').classList.add('hidden');
+        try { speechSynthesis.cancel(); history.replaceState(null, '', location.pathname); } catch (_) {}
+        route('hero'); window.scrollTo(0, 0);
+      };
+      el('selfieInput').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          const c = document.createElement('canvas'), m = Math.min(img.width, img.height); c.width = c.height = 160;
+          c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160);
+          myPhoto = c.toDataURL('image/jpeg', 0.7); URL.revokeObjectURL(url);
+          el('selfiePreview').src = myPhoto; el('selfiePreview').style.display = 'block'; el('selfieText').textContent = 'Tekrar çek';
+        };
+        img.src = url;
+      });
+      const bgm = new Audio(); bgm.loop = true; bgm.volume = 0.3; let bgmName = '';
+      setInterval(() => {
+        const name = role === 'host' ? ({ lobby: 'lobby', vote: 'lobby', question: 'tension', finale: 'Finale', sabotage: 'sabotage', end: 'winner', reveal: bgmName }[state.phase] || '') : '';
+        if (name !== bgmName) { bgmName = name; bgm.pause(); if (name) bgm.src = `./audio/${name}.mp3`; }
+        if (name && audioReady && bgm.paused) bgm.play().catch(() => {});
+      }, 500);
+      const hashCode = normCode(location.hash.replace('#', ''));
+      if (hashCode.length >= 4) { route('code'); el('roomCodeInput').value = hashCode; openJoinModal(hashCode); }
+      else route('hero');
+    })();
+  </script>
+<div id="fileWarn" style="display:none;position:fixed;right:12px;bottom:12px;z-index:9999;max-width:320px;padding:12px;border-radius:14px;background:#facc15;color:#111;font-weight:700">Telefonlar bu odaya QR ile bağlanamaz: oyun önizlemede veya bilgisayardaki dosyadan açık. Dosyayı internete yükleyip o adresten açın.</div>
+<script>
+(() => {
+  const g = document.getElementById('screenGame'), h = document.getElementById('homeBtn'), w = document.getElementById('fileWarn');
+  const sync = () => { const home = !document.getElementById('screenHero').classList.contains('hidden'); h.style.display = home ? 'none' : 'block'; w.style.display = (!/^https?:$/.test(location.protocol) || /claude/.test(location.hostname)) && !g.classList.contains('hidden') ? 'block' : 'none'; };
+  document.querySelectorAll('section').forEach((x) => new MutationObserver(sync).observe(x, { attributes: true, attributeFilter: ['class'] }));
+  sync();
+})();
+</script>
+</body>
+</html>
