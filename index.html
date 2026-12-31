@@ -3764,11 +3764,26 @@ function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.
         img.src = url;
       });
       const bgm = new Audio(); bgm.loop = true; bgm.volume = 0.3; let bgmName = '';
-      setInterval(() => {
-        const name = role === 'host' ? ({ lobby: 'lobby', vote: 'lobby', question: 'tension', finale: 'Finale', sabotage: 'sabotage', end: 'winner', reveal: bgmName }[state.phase] || '') : '';
+      const syncBgm = () => {
+        if (!audioReady) return;
+        const hostMap = { lobby: 'lobby', vote: 'lobby', question: 'tension', finale: 'Finale', sabotage: 'sabotage', end: 'winner', reveal: bgmName || 'lobby' };
+        const name = role === 'host' ? (hostMap[state.phase] || 'lobby') : (bgmName || 'lobby');
         if (name !== bgmName) { bgmName = name; bgm.pause(); if (name) bgm.src = `./${name}.mp3`; }
-        if (name && audioReady && bgm.paused) bgm.play().catch(() => {});
-      }, 500);
+        if (name && bgm.paused) bgm.play().catch(() => {});
+      };
+      const armAutoBgm = () => {
+        audioReady = true;
+        try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (_) {}
+        syncBgm();
+      };
+      ['pointerdown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
+        document.addEventListener(ev, armAutoBgm, { passive: true });
+      });
+      window.addEventListener('load', () => {
+        bgm.src = './lobby.mp3';
+        bgm.play().then(() => { audioReady = true; bgmName = 'lobby'; }).catch(() => {});
+      });
+      setInterval(syncBgm, 500);
       const hashCode = normCode(location.hash.replace('#', ''));
       if (hashCode.length >= 4) { route('code'); el('roomCodeInput').value = hashCode; openJoinModal(hashCode); }
       else route('hero');
