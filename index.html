@@ -2999,9 +2999,9 @@ function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.
   <script>
     (() => {
       const AUDIO_SLOTS = {
-        buzz: './audio/buzz.mp3', correct: './audio/correct.mp3', wrong: './audio/wrong.mp3',
-        paint: './audio/painted.mp3', bugs: './audio/bugs_hit.mp3', freeze: './audio/frozen.mp3',
-        stun: './audio/stunned.mp3', shield: './audio/shield_up.mp3', finale: './audio/Finale.mp3', winner: './audio/winner.mp3'
+        buzz: './buzz.mp3', correct: './correct.mp3', wrong: './wrong.mp3',
+        paint: './painted.mp3', bugs: './bugs_hit.mp3', freeze: './frozen.mp3',
+        stun: './stunned.mp3', shield: './shield_up.mp3', finale: './Finale.mp3', winner: './winner.mp3'
       };
       const PEER_PREFIX = 'ZILBASI-TR-';
       const MAX_PLAYERS = 6;
@@ -3252,7 +3252,7 @@ function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.
       function say(name, text) {
         if (!voiceOn || !audioReady) return;
         try { speechSynthesis.cancel(); } catch (_) {}
-        new Audio(`./audio/${{ elendi: 'eliminated', cevap: 'go_on', sampiyon: 'victory' }[name] || name}.mp3`).play().catch(() => speak(text));
+        new Audio(`./${{ elendi: 'eliminated', cevap: 'go_on', sampiyon: 'victory' }[name] || name}.mp3`).play().catch(() => speak(text));
       }
       function speak(text) {
         if (!voiceOn || !audioReady || !('speechSynthesis' in window)) return;
@@ -3467,7 +3467,7 @@ function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.
         const ok = state.players.filter((p) => !p.eliminated && state.answers[p.id]?.ok).map((p) => p.name);
         const text = (elim.length ? `${elim.join(' ve ')} elendi. ` : '') + (ok.length ? `${ok.join(', ')} doğru bildi!` : 'Kimse bilemedi!');
         state.ticker = text;
-        if (voiceOn && audioReady) { const v = new Audio(`./audio/${elim.length ? 'eliminated' : 'go_on'}.mp3`); v.onended = () => speak(text); v.play().catch(() => speak(text)); }
+        if (voiceOn && audioReady) { const v = new Audio(`./${elim.length ? 'eliminated' : 'go_on'}.mp3`); v.onended = () => speak(text); v.play().catch(() => speak(text)); }
         const token = state.currentQuestion;
         setTimeout(() => { if (role === 'host' && state.phase === 'reveal' && state.currentQuestion === token) el(el('tvSabotageBtn').classList.contains('hidden') ? 'tvNextBtn' : 'tvSabotageBtn').click(); }, 5000);
         renderHost(); syncAll();
@@ -3766,7 +3766,7 @@ function qrData(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.
       const bgm = new Audio(); bgm.loop = true; bgm.volume = 0.3; let bgmName = '';
       setInterval(() => {
         const name = role === 'host' ? ({ lobby: 'lobby', vote: 'lobby', question: 'tension', finale: 'Finale', sabotage: 'sabotage', end: 'winner', reveal: bgmName }[state.phase] || '') : '';
-        if (name !== bgmName) { bgmName = name; bgm.pause(); if (name) bgm.src = `./audio/${name}.mp3`; }
+        if (name !== bgmName) { bgmName = name; bgm.pause(); if (name) bgm.src = `./${name}.mp3`; }
         if (name && audioReady && bgm.paused) bgm.play().catch(() => {});
       }, 500);
       const hashCode = normCode(location.hash.replace('#', ''));
