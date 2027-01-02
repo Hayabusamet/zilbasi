@@ -3747,14 +3747,101 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
           } else synth.speak(u);
         } catch (err) { console.warn('Spiker anonsu yapılamadı:', err); }
       }
+      const VOICE_CLIPS = {
+        katildi: './katildi.mp3',
+        oylama: './oylama.mp3',
+        dogru: './dogru.mp3',
+        yanlis: './yanlis.mp3',
+        sure_doldu: './sure_doldu.mp3',
+        final: './final.mp3',
+        sampiyon: './sampiyon.mp3',
+        sabotaj_basla: './sabotaj_basla.mp3',
+        sabotaj_gonder: './sabotaj_gonder.mp3',
+        espri_1: './espri_1.mp3',
+        espri_2: './espri_2.mp3',
+        espri_3: './espri_3.mp3',
+        espri_4: './espri_4.mp3',
+        kimse_bilemedi: './kimse_bilemedi.mp3',
+        herkes_bildi: './herkes_bildi.mp3',
+        elenme: './elenme.mp3',
+        yeni_mac_sor: './yeni_mac_sor.mp3',
+        yeni_tur_basla: './yeni_tur_basla.mp3',
+        kapanis: './kapanis.mp3',
+        emel_elif_2: './emel_elif_2.mp3',
+        baba_samet_3: './baba_samet_3.mp3',
+        naneyi_2: './naneyi_2.mp3'
+      };
+      const voicePlayer = new Audio();
+      voicePlayer.preload = 'auto';
+      let matchCountPlayed = 0;
+
+      function hasPlayerName(sub) {
+        const needle = String(sub || '').toLocaleLowerCase('tr');
+        return (state.players || []).some((p) => String(p.name || '').toLocaleLowerCase('tr').includes(needle));
+      }
+      function stopVoiceClip() {
+        try { voicePlayer.pause(); voicePlayer.currentTime = 0; voicePlayer.onended = null; voicePlayer.onerror = null; } catch (_) {}
+      }
+      function playVoiceClip(key, fallbackText = '', opts = {}) {
+        if (!voiceOn) return;
+        const src = VOICE_CLIPS[key];
+        const interrupt = opts.interrupt !== false;
+        const onDone = typeof opts.onEnded === 'function' ? opts.onEnded : null;
+        if (!src) {
+          if (fallbackText) speakStudioLine(fallbackText, { interrupt, rate: 1.12, pitch: 1.22 });
+          if (onDone) setTimeout(onDone, 900);
+          return;
+        }
+        try {
+          if (interrupt) {
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+            stopVoiceClip();
+          }
+          voicePlayer.src = src;
+          voicePlayer.volume = Math.min(1, opts.volume ?? 0.96);
+          voicePlayer.onended = () => {
+            voicePlayer.onended = null;
+            if (onDone && voiceOn) onDone();
+          };
+          voicePlayer.onerror = () => {
+            voicePlayer.onerror = null;
+            if (fallbackText) speakStudioLine(fallbackText, { interrupt, rate: 1.12, pitch: 1.22 });
+            if (onDone && voiceOn) setTimeout(onDone, 900);
+          };
+          const pr = voicePlayer.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(() => {
+              if (fallbackText) speakStudioLine(fallbackText, { interrupt, rate: 1.12, pitch: 1.22 });
+              if (onDone && voiceOn) setTimeout(onDone, 900);
+            });
+          }
+        } catch (_) {
+          if (fallbackText) speakStudioLine(fallbackText, { interrupt, rate: 1.12, pitch: 1.22 });
+          if (onDone && voiceOn) setTimeout(onDone, 900);
+        }
+      }
+      function pickRandomJokeKey() {
+        const pool = ['espri_1', 'espri_2', 'espri_3', 'espri_4'];
+        if (hasPlayerName('emel') && hasPlayerName('elif')) pool.push('emel_elif_2');
+        if (hasPlayerName('samet')) pool.push('baba_samet_3');
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
       function say(kind, text = '') {
-        const lines = {
-          katildi: 'Yeni yarışmacımız stüdyoya katıldı! Hoş geldin!',
-          oylama: 'Kategori oylaması başladı! En sevdiğiniz kategoriyi seçin! Haydi bakalım!',
-          'final-anonsu': 'Büyük final zamanı! Nefesler tutuldu, son sorular başlıyor!',
-          sampiyon: String(text || 'Ve şampiyon belli oldu!')
+        const map = {
+          katildi: ['katildi', 'Yeni yarışmacımız stüdyoya katıldı! Hoş geldin!'],
+          oylama: ['oylama', 'Kategori oylaması başladı! En sevdiğiniz kategoriyi seçin! Haydi bakalım!'],
+          'final-anonsu': ['final', 'Büyük final zamanı! Nefesler tutuldu, son sorular başlıyor!'],
+          sampiyon: ['sampiyon', String(text || 'Ve şampiyon belli oldu!')]
         };
-        speakStudioLine(lines[kind] || text, { interrupt: kind === 'oylama' || kind === 'final-anonsu' || kind === 'sampiyon', rate: 1.13, pitch: 1.24 });
+        if (map[kind]) {
+          playVoiceClip(map[kind][0], map[kind][1], { interrupt: kind !== 'katildi' });
+          return;
+        }
+        if (VOICE_CLIPS[kind]) {
+          playVoiceClip(kind, text, { interrupt: true });
+          return;
+        }
+        speakStudioLine(text, { interrupt: true, rate: 1.13, pitch: 1.24 });
       }
       function speak(text) {
         if (!text) return;
@@ -4225,7 +4312,9 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
             }
             state.sabotageSentRound[actor.id] = state.round;
             state.sabotageLog.push({ round: state.round, text: line });
-            state.ticker = line; boom(line);  renderHost(); syncAll();
+            state.ticker = line; boom(line);
+            playVoiceClip(Math.random() < 0.45 ? 'naneyi_2' : 'sabotaj_gonder', line, { interrupt: true });
+            renderHost(); syncAll();
           }
         });
         conn.on('close', () => { state.players = state.players.filter((p) => p.id !== conn.peer); conns.delete(conn.peer); renderHost(); syncAll(); syncTargetRoster(); });
@@ -4237,7 +4326,16 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
         state.phase = 'vote'; state.round = 0; state.finaleRound = 0; state.championId = null; state.votingClosed = false;
         state.votes = {}; state.sabotageLog = []; state.effects = {}; state.lastElim = null;
         state.players.forEach((p) => { p.score = 0; p.hp = 3; p.eliminated = false; p.correct = 0; p.asked = 0; p.thrown = 0; p.hit = 0; fxOf(p.id); });
-        recalcVotes(); state.ticker = 'Kategori oylaması başladı!'; say('oylama', state.ticker);
+        recalcVotes(); state.ticker = 'Kategori oylaması başladı!';
+        matchCountPlayed += 1;
+        if (matchCountPlayed > 1) {
+          playVoiceClip('yeni_tur_basla', 'Bu sefer bahaneler yok! Yeni tur, yeni şans, haydi bakalım!', {
+            interrupt: true,
+            onEnded: () => { if (state.phase === 'vote') playVoiceClip('oylama', state.ticker, { interrupt: false }); }
+          });
+        } else {
+          say('oylama', state.ticker);
+        }
         startTimer(15, finishVote); renderHost(); syncAll();
       }
       function finishVote() {
@@ -4337,21 +4435,32 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
           return xo - yo || state.players.indexOf(x) - state.players.indexOf(y);
         });
         state.spot = null;
-        if (voiceOn && audioReady) playSlot(elim.length ? 'wrong' : 'correct');
+        const activeCount = state.players.filter((p) => !p.eliminated || elim.includes(p.name)).length;
+        if (elim.length) playVoiceClip('elenme', 'Ve bir yarışmacımıza daha veda ediyoruz. Geçmiş olsun!', { interrupt: true });
+        else if (activeCount > 0 && ok.length === 0) playVoiceClip('kimse_bilemedi', 'İnanılmaz! Koskoca salonda kimse bilemedi!', { interrupt: true });
+        else if (activeCount > 1 && ok.length === activeCount) playVoiceClip('herkes_bildi', 'Şahane! Herkes doğru bildi!', { interrupt: true });
+        else if (voiceOn && audioReady) playSlot('correct');
         order.forEach((p, i) => setTimeout(() => {
           if (!live()) return;
           state.spot = p.id; renderStage();
           const a = state.answers[p.id];
-          speak(a ? (a.ok ? 'Doğru cevap! Harika hız!' : 'Yanlış cevap! Bir sonraki soruda telafi edebilirsin!') : 'Süre doldu!');
-        }, 1800 + i * 1700));
-        setTimeout(() => { if (live()) el(el('tvSabotageBtn').classList.contains('hidden') ? 'tvNextBtn' : 'tvSabotageBtn').click(); }, 2800 + order.length * 1700);
+          if (!a) playVoiceClip('sure_doldu', 'Süre doldu!', { interrupt: true });
+          else if (a.ok) playVoiceClip('dogru', 'Doğru cevap! Harika hız!', { interrupt: true });
+          else playVoiceClip(Math.random() < 0.3 ? 'naneyi_2' : 'yanlis', 'Yanlış cevap! Bir sonraki soruda telafi edebilirsin!', { interrupt: true });
+        }, 2100 + i * 2000));
+        setTimeout(() => { if (live()) el(el('tvSabotageBtn').classList.contains('hidden') ? 'tvNextBtn' : 'tvSabotageBtn').click(); }, 3400 + order.length * 2000);
         renderHost(); syncAll();
       }
       function startSabotage() {
         if (state.sabotageEnabled === false) return;
         clearTimers(); state.phase = 'sabotage'; state.effects = {}; state.assignedCards = {}; state.sabotageSentRound = {};
         state.players.filter((p) => !p.eliminated).forEach((p) => { state.assignedCards[p.id] = ['freeze', 'paint', 'bugs', 'stun'][Math.floor(Math.random() * 4)]; });
-        state.ticker = 'Sabotaj zamanı! Kartını seç ve hedefini vur!'; ;
+        state.ticker = 'Sabotaj zamanı! Kartını seç ve hedefini vur!';
+        const sabPool = ['sabotaj_basla'];
+        if (hasPlayerName('emel') && hasPlayerName('elif')) sabPool.push('emel_elif_2');
+        if (hasPlayerName('samet')) sabPool.push('baba_samet_3');
+        const sabKey = sabPool[Math.floor(Math.random() * sabPool.length)];
+        playVoiceClip(sabKey, state.ticker, { interrupt: true });
         startTimer(5, () => {
           if (state.currentQuestion.wasFinale) startQuestion(state.finaleRound + 1, 'finale');
           else if (state.round >= state.totalRounds) startFinale();
@@ -4369,7 +4478,22 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
         clearTimers(); const alive = state.players.filter((p) => !p.eliminated), pool = alive.length ? alive : state.players;
         const sorted = [...pool].sort((a, b) => (b.hp - a.hp) || (b.score - a.score));
         state.championId = sorted[0]?.id || null; state.phase = 'end'; void 0;
-        if (sorted[0]) say('sampiyon', `Şampiyon ${sorted[0].name}!`); renderHost(); syncAll();
+        if (sorted[0]) {
+          playVoiceClip('sampiyon', `Ve şampiyon belli oldu! ${sorted[0].name}!`, {
+            interrupt: true,
+            onEnded: () => {
+              if (state.phase !== 'end') return;
+              playVoiceClip('kapanis', 'Bir ZİLBAŞI gecesinin daha sonuna geldik!', {
+                interrupt: false,
+                onEnded: () => {
+                  if (state.phase !== 'end') return;
+                  playVoiceClip('yeni_mac_sor', 'Rövanş için hazır mısınız? Yeni kategori seçelim!', { interrupt: false });
+                }
+              });
+            }
+          });
+        }
+        renderHost(); syncAll();
       }
       function startTimer(sec, onDone) {
         state.timeLeft = sec; const max = sec;
@@ -4693,7 +4817,7 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
       el('joinConfirmBtn').addEventListener('click', connectPlayer);
 
       el('unlockAudioBtn').addEventListener('click', unlockAudio); el('pAudioBtn').addEventListener('click', unlockAudio);
-      el('toggleVoiceBtn').addEventListener('click', () => { voiceOn = !voiceOn; el('toggleVoiceBtn').textContent = voiceOn ? '🎙️ Spiker: Açık' : '🔇 Spiker: Kapalı'; });
+      el('toggleVoiceBtn').addEventListener('click', () => { voiceOn = !voiceOn; if (!voiceOn) { stopVoiceClip(); try { speechSynthesis.cancel(); } catch (_) {} } el('toggleVoiceBtn').textContent = voiceOn ? '🎙️ Spiker: Açık' : '🔇 Spiker: Kapalı'; });
       el('openCustomQBtn').addEventListener('click', () => el('customQModal').classList.remove('hidden'));
       el('closeCustomQBtn').addEventListener('click', () => el('customQModal').classList.add('hidden'));
       el('saveCustomQBtn').addEventListener('click', () => {
@@ -4709,7 +4833,14 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
 
       el('startMatchBtn').addEventListener('click', startMatch); el('tvSabotageBtn').addEventListener('click', startSabotage);
       el('sabotageToggleBtn').addEventListener('click', () => { if (role !== 'host' || state.phase !== 'lobby') return; state.sabotageEnabled = state.sabotageEnabled === false; state.ticker = state.sabotageEnabled ? 'Sabotaj açıldı.' : 'Sabotaj kapatıldı.'; renderHost(); syncAll(); });
-      el('tvSabNextBtn').addEventListener('click', () => startQuestion(state.round + 1, 'question'));
+      el('tvSabNextBtn').addEventListener('click', () => {
+        if (Math.random() < 0.65) {
+          playVoiceClip(pickRandomJokeKey(), '', { interrupt: true });
+          setTimeout(() => startQuestion(state.round + 1, 'question'), 2400);
+        } else {
+          startQuestion(state.round + 1, 'question');
+        }
+      });
       el('tvNextBtn').addEventListener('click', () => {
         const act = el('tvNextBtn').dataset.act;
         if (act === 'finale') startFinale(); else if (act === 'fin_next') startQuestion(state.finaleRound + 1, 'finale'); else if (act === 'end') finishEnd(); else startQuestion(state.round + 1, 'question');
@@ -4740,7 +4871,7 @@ extra('Edebiyat', "İstiklal Marşı'nın şairi kimdir?|Mehmet Akif Ersoy|Namı
       el('homeBtn').onclick = () => {
         resetPeer(); role = null; state.roomCode = ''; state.phase = 'lobby'; state.players = [];
         el('joinModal').classList.add('hidden'); el('playerStage').classList.add('hidden');
-        try { speechSynthesis.cancel(); history.replaceState(null, '', location.pathname); } catch (_) {}
+        try { stopVoiceClip(); speechSynthesis.cancel(); history.replaceState(null, '', location.pathname); } catch (_) {}
         route('hero'); window.scrollTo(0, 0);
       };
       (() => {
